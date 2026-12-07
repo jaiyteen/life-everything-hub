@@ -119,6 +119,12 @@
       border-color: #0f172a;
     }
 
+    button.notify-on {
+      background: #ecfdf5;
+      color: #166534;
+      border-color: #86efac;
+    }
+
     button.small {
       padding: 6px 10px;
       font-size: 0.8rem;
@@ -151,6 +157,20 @@
       gap: 10px;
       font-size: 0.88rem;
       font-weight: 600;
+    }
+
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.86rem;
     }
 
     .card {
@@ -614,7 +634,8 @@
         <button type="button" class="small tab-active" id="tabRundownBtn">Rundown</button>
         <button type="button" class="ghost small" id="tabBreakdownBtn">Breakdown</button>
         <button type="button" class="ghost small" id="jumpTodayBtn">Jump to Today</button>
-        <button type="button" class="small" id="installBtn" style="display:none;">Install App</button>
+        <button type="button" class="ghost small" id="notifyBtn">Notifications: Off</button>
+        <button type="button" class="small" id="installBtn">Install App</button>
         <button type="button" class="ghost small" id="exportBtn">Export All JSON</button>
         <button type="button" class="ghost small" id="importBtn">Import JSON</button>
         <input type="file" id="importFile" class="hidden-file" accept=".json" />
@@ -624,6 +645,11 @@
     <div id="autoResetBanner" class="auto-banner" style="display:none;">
       <span id="autoResetText"></span>
       <button type="button" class="small" id="dismissBannerBtn">Got it</button>
+    </div>
+
+    <div id="installGuideBox" class="info-card" style="display:none;">
+      <span id="installGuideText"></span>
+      <button type="button" class="ghost small" id="closeInstallGuideBtn">Close</button>
     </div>
 
     <div class="card">
@@ -749,7 +775,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'life_everything_hub_v5';
+    const STORAGE_KEY = 'life_everything_hub_v6';
     const WEEKDAYS = [
       { idx: 0, key: 'sun', short: 'SUN', full: 'Sunday' },
       { idx: 1, key: 'mon', short: 'MON', full: 'Monday' },
@@ -815,6 +841,8 @@
     const DEFAULT_STATE = {
       activeCycleId: getCycleIdForDate(new Date()),
       lastAutoSatBoundary: 0,
+      notificationsEnabled: false,
+      notifiedKeys: [],
       customSpaces: [],
       slots: {
         sun: [
@@ -873,6 +901,7 @@
     function loadSavedState() {
       const raw = JSON.parse(
         localStorage.getItem(STORAGE_KEY) ||
+        localStorage.getItem('life_everything_hub_v5') ||
         localStorage.getItem('life_everything_hub_v4') ||
         localStorage.getItem('life_everything_hub_v3') ||
         'null'
@@ -885,6 +914,8 @@
       return {
         ...DEFAULT_STATE,
         ...raw,
+        notificationsEnabled: Boolean(raw.notificationsEnabled),
+        notifiedKeys: Array.isArray(raw.notifiedKeys) ? raw.notifiedKeys : [],
         customSpaces: Array.isArray(raw.customSpaces) ? raw.customSpaces : [],
         slots: mergedSlots,
         history: Array.isArray(raw.history) ? raw.history : [],
@@ -903,6 +934,83 @@
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function renderNotifyButton() {
+      const btn = document.getElementById('notifyBtn');
+      const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+      if (state.notificationsEnabled && perm === 'granted') {
+        btn.textContent = 'Notifications: On';
+        btn.className = 'small notify-on';
+      } else {
+        btn.textContent = 'Notifications: Off';
+        btn.className = 'ghost small';
+      }
+    }
+
+    async function toggleNotifications() {
+      if (!('Notification' in window)) {
+        showInstallOrNotice('This browser does not support the Notification API. In-app reminders still work while the page is open.');
+        return;
+      }
+
+      if (state.notificationsEnabled && Notification.permission === 'granted') {
+        state.notificationsEnabled = false;
+        saveState();
+        renderNotifyButton();
+        return;
+      }
+
+      const permission = await Notification.requestPermission();
+      if (permission === 'granted') {
+        state.notificationsEnabled = true;
+        saveState();
+        renderNotifyButton();
+        new Notification('Life & Everything Hub', {
+          body: 'Block-start reminders are now active while the app is open.'
+        });
+      } else {
+        state.notificationsEnabled = false;
+        saveState();
+        renderNotifyButton();
+        showInstallOrNotice('Notification permission was not granted. You can enable it anytime in your browser site settings.');
+      }
+    }
+
+    function showInstallOrNotice(message) {
+      const box = document.getElementById('installGuideBox');
+      document.getElementById('installGuideText').textContent = message;
+      box.style.display = 'flex';
+    }
+
+    function checkScheduledBlockNotifications() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const nowHHMM = `${hh}:${mm}`;
+      const dateStamp = now.toISOString().slice(0, 10);
+      const todaySlots = state.slots[todayKey] || [];
+
+      todaySlots.forEach(slot => {
+        if (slot.status === 'pending' && slot.start === nowHHMM) {
+          const alertKey = `${dateStamp}_${slot.id}_${slot.start}`;
+          if (!state.notifiedKeys.includes(alertKey)) {
+            state.notifiedKeys.push(alertKey);
+            if (state.notifiedKeys.length > 200) {
+              state.notifiedKeys = state.notifiedKeys.slice(-200);
+            }
+            saveState();
+
+            if (state.notificationsEnabled && 'Notification' in window && Notification.permission === 'granted') {
+              try {
+                new Notification(`Time Block: ${slot.title}`, {
+                  body: `${format12h(slot.start)} – ${format12h(slot.end)} • ${slot.spaceName || 'General'}`
+                });
+              } catch (_) {}
+            }
+          }
+        }
+      });
     }
 
     function switchMainTab(tab) {
@@ -974,7 +1082,7 @@
       state.weeklyArchives.unshift(snapshot);
 
       WEEKDAYS.forEach(d => {
-        state.slots[d.key] = (state.slots[d.key] || []).map(s => ({ ...s, status: 'pending', done: false }));
+        state.slots[d.key] = (state.slots[d.key] || []).map(s => ({ ...s, status: 'pending', done: false, resolvedAt: null }));
       });
 
       state.activeCycleId = getCycleIdForDate(new Date());
@@ -1305,7 +1413,6 @@
         ? '<div class="free-banner">Thursday — FREE DAY from scheduled 300L lectures. Use your minute blocks below for study, ministry, or personal tasks.</div>'
         : '';
 
-      // Keep untouched/pending blocks at the top; move resolved (Done / Won't Do) blocks down so next-up items stay on top.
       const rawSlots = [...(state.slots[selectedDayKey] || [])].sort((a, b) => {
         const aResolved = (a.status === 'done' || a.status === 'wontdo') ? 1 : 0;
         const bResolved = (b.status === 'done' || b.status === 'wontdo') ? 1 : 0;
@@ -1472,19 +1579,30 @@
     document.getElementById('styleBarsBtn').addEventListener('click', () => setBreakdownStyle('bars'));
     document.getElementById('styleTilesBtn').addEventListener('click', () => setBreakdownStyle('tiles'));
     document.getElementById('styleSpacesBtn').addEventListener('click', () => setBreakdownStyle('spaces'));
+    document.getElementById('notifyBtn').addEventListener('click', toggleNotifications);
 
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
-      document.getElementById('installBtn').style.display = 'inline-block';
     });
 
     document.getElementById('installBtn').addEventListener('click', async () => {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      document.getElementById('installBtn').style.display = 'none';
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        return;
+      }
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      if (isIOS) {
+        showInstallOrNotice('On iPhone/iPad (Safari): tap Share (box with arrow) → "Add to Home Screen" to install Life & Everything Hub.');
+      } else {
+        showInstallOrNotice('To install: open your browser menu (⋮ or ...) and select "Install app" or "Add to Home screen" (ensure manifest.json and sw.js are in your repo root).');
+      }
+    });
+
+    document.getElementById('closeInstallGuideBtn').addEventListener('click', () => {
+      document.getElementById('installGuideBox').style.display = 'none';
     });
 
     document.getElementById('dismissBannerBtn').addEventListener('click', () => {
@@ -1631,6 +1749,7 @@
 
     function renderAll() {
       updateClockBanner();
+      renderNotifyButton();
       renderDaysStrip();
       renderSpaces();
       renderTimeline();
@@ -1642,6 +1761,11 @@
     checkSaturdayMidnightAutoCycle();
     renderAll();
     renderBreakdownVisuals();
+    checkScheduledBlockNotifications();
+    setInterval(() => {
+      updateClockBanner();
+      checkScheduledBlockNotifications();
+    }, 30000);
   </script>
 </body>
 </html>
