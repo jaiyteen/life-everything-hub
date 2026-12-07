@@ -49,9 +49,9 @@
     }
 
     .app {
-      max-width: 1140px;
+      max-width: 1160px;
       margin: 0 auto;
-      padding: 18px 16px 80px;
+      padding: 18px 16px 84px;
     }
 
     .header {
@@ -101,7 +101,7 @@
       border-color: var(--active-fill);
       font-weight: 600;
       padding: 9px 13px;
-      transition: transform 0.06s ease, opacity 0.15s ease;
+      transition: transform 0.06s ease, opacity 0.15s ease, background 0.15s ease;
     }
 
     button:hover { opacity: 0.94; }
@@ -111,6 +111,12 @@
       background: var(--surface);
       color: var(--text);
       border-color: var(--border);
+    }
+
+    button.tab-active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
     }
 
     button.small {
@@ -184,15 +190,9 @@
         grid-template-columns: repeat(7, 1fr);
         gap: 4px;
       }
-      .day-box {
-        padding: 9px 4px !important;
-      }
-      .day-box .d-short {
-        font-size: 0.76rem !important;
-      }
-      .day-box .d-sub {
-        font-size: 0.62rem !important;
-      }
+      .day-box { padding: 9px 4px !important; }
+      .day-box .d-short { font-size: 0.76rem !important; }
+      .day-box .d-sub { font-size: 0.62rem !important; }
     }
 
     .day-box {
@@ -278,15 +278,15 @@
       font-weight: 600;
     }
 
-    .main-grid {
+    .rundown-grid {
       display: grid;
-      grid-template-columns: 1.5fr 1fr;
+      grid-template-columns: 1.55fr 1fr;
       gap: 14px;
       align-items: start;
     }
 
     @media (max-width: 900px) {
-      .main-grid { grid-template-columns: 1fr; }
+      .rundown-grid { grid-template-columns: 1fr; }
     }
 
     .section-head {
@@ -344,7 +344,7 @@
     .slot-row.cat-custom    { border-left-color: var(--custom-c); }
 
     .slot-row.status-done   { background: #f0fdf4; border-color: #bbf7d0; }
-    .slot-row.status-wontdo { background: #fef2f2; border-color: #fecaca; opacity: 0.85; }
+    .slot-row.status-wontdo { background: #fef2f2; border-color: #fecaca; opacity: 0.86; }
 
     .slot-time {
       display: flex;
@@ -405,6 +405,7 @@
       display: flex;
       gap: 5px;
       flex-shrink: 0;
+      flex-wrap: wrap;
     }
 
     .add-slot-grid {
@@ -442,7 +443,7 @@
 
     .stacked-bar {
       display: flex;
-      height: 22px;
+      height: 24px;
       border-radius: 999px;
       overflow: hidden;
       background: var(--gray-bg);
@@ -457,14 +458,14 @@
     .day-bars {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
+      gap: 8px;
       align-items: end;
-      height: 112px;
-      padding: 10px 8px 6px;
+      height: 132px;
+      padding: 12px 10px 8px;
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 12px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .day-col-wrap {
@@ -478,8 +479,8 @@
 
     .day-col-stack {
       width: 100%;
-      max-width: 34px;
-      height: 76px;
+      max-width: 42px;
+      height: 88px;
       display: flex;
       flex-direction: column-reverse;
       background: var(--gray-bg);
@@ -488,30 +489,63 @@
     }
 
     .day-col-lbl {
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       font-weight: 700;
       color: var(--muted);
+    }
+
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .matrix-tile {
+      padding: 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .area-row {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      margin-bottom: 8px;
     }
 
     .stats-mini {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      gap: 10px;
       margin-bottom: 12px;
     }
 
     .stat-box {
-      padding: 9px 10px;
+      padding: 10px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface-2);
     }
 
     .stat-box .s-label { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
-    .stat-box .s-val   { font-size: 1rem; font-weight: 800; margin-top: 2px; }
+    .stat-box .s-val   { font-size: 1.05rem; font-weight: 800; margin-top: 2px; }
+
+    .breakdown-wide-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .breakdown-wide-grid { grid-template-columns: 1fr; }
+    }
 
     .log-list {
-      max-height: 220px;
+      max-height: 260px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -523,7 +557,7 @@
       border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--surface-2);
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -577,8 +611,10 @@
         <div class="sub" id="liveClockLine">Loading current day &amp; time...</div>
       </div>
       <div class="header-actions">
-        <button type="button" class="small" id="installBtn" style="display:none;">Install App</button>
+        <button type="button" class="small tab-active" id="tabRundownBtn">Rundown</button>
+        <button type="button" class="ghost small" id="tabBreakdownBtn">Breakdown</button>
         <button type="button" class="ghost small" id="jumpTodayBtn">Jump to Today</button>
+        <button type="button" class="small" id="installBtn" style="display:none;">Install App</button>
         <button type="button" class="ghost small" id="exportBtn">Export All JSON</button>
         <button type="button" class="ghost small" id="importBtn">Import JSON</button>
         <input type="file" id="importFile" class="hidden-file" accept=".json" />
@@ -607,81 +643,98 @@
       </div>
     </div>
 
-    <div class="main-grid">
-      <div>
-        <div class="card">
-          <div class="section-head">
-            <h2 id="rundownHeading">Daily Rundown</h2>
-            <span class="sub" id="rundownSummary"></span>
-          </div>
-
-          <div class="legend-row">
-            <span><i class="legend-dot" style="background:var(--green);"></i>✓ Done (Accounted For)</span>
-            <span><i class="legend-dot" style="background:var(--red);"></i>✕ Won't Do</span>
-            <span><i class="legend-dot" style="background:var(--gray);"></i>Unaccounted For</span>
-          </div>
-
-          <div id="freeDayNotice"></div>
-          <div class="timeline" id="timelineContainer"></div>
-
-          <form class="add-slot-grid" id="addSlotForm">
-            <input type="time" id="slotStart" value="06:00" required title="Start time" />
-            <input type="time" id="slotEnd" value="06:30" required title="End time" />
-            <select id="slotCategory"></select>
-            <input type="text" id="slotTitle" class="span-2" placeholder="Activity block (e.g. 6:00–6:30 Spiritual Depth / Math / Skill)" required />
-            <input type="text" id="slotCustomSpace" placeholder="Note / focus (optional)" />
-            <button type="submit" class="span-all">+ Add Time Block to This Day</button>
-          </form>
+    <!-- VIEW 1: DAILY RUNDOWN -->
+    <section id="rundownSection" class="rundown-grid">
+      <div class="card">
+        <div class="section-head">
+          <h2 id="rundownHeading">Daily Rundown</h2>
+          <span class="sub" id="rundownSummary"></span>
         </div>
 
+        <div class="legend-row">
+          <span><i class="legend-dot" style="background:var(--green);"></i>✓ Done</span>
+          <span><i class="legend-dot" style="background:var(--red);"></i>✕ Won't Do</span>
+          <span><i class="legend-dot" style="background:var(--gray);"></i>Unaccounted (↺ Reset anytime)</span>
+        </div>
+
+        <div id="freeDayNotice"></div>
+        <div class="timeline" id="timelineContainer"></div>
+
+        <form class="add-slot-grid" id="addSlotForm">
+          <input type="time" id="slotStart" value="06:00" required title="Start time" />
+          <input type="time" id="slotEnd" value="06:30" required title="End time" />
+          <select id="slotCategory"></select>
+          <input type="text" id="slotTitle" class="span-2" placeholder="Activity block (e.g. 6:00–6:30 Spiritual Depth / Math / Skill)" required />
+          <input type="text" id="slotCustomSpace" placeholder="Note / focus (optional)" />
+          <button type="submit" class="span-all">+ Add Time Block to This Day</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2>Quick Capture &amp; Notes</h2>
+          <span class="sub" id="captureCount">0 open</span>
+        </div>
+        <form id="captureForm" style="display:flex; gap:6px; margin-bottom:10px;">
+          <input type="text" id="captureInput" placeholder="Freestyle note or idea..." style="flex:1;" required />
+          <button type="submit" class="small">+ Save</button>
+        </form>
+        <div id="captureList"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: DEDICATED WIDE BREAKDOWN TAB -->
+    <section id="breakdownSection" style="display:none;">
+      <div class="card">
+        <div class="section-head">
+          <h2>Bird's-Eye Minute Breakdown</h2>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+            <button type="button" class="ghost small tab-active" id="styleBarsBtn">Columns &amp; Bar</button>
+            <button type="button" class="ghost small" id="styleTilesBtn">Day Tiles</button>
+            <button type="button" class="ghost small" id="styleSpacesBtn">By Space</button>
+            <button type="button" class="small" id="generateReviewBtn">Generate</button>
+            <button type="button" class="ghost small" id="archiveResetNowBtn">Archive &amp; Reset Week</button>
+          </div>
+        </div>
+
+        <div class="legend-row">
+          <span><i class="legend-dot" style="background:var(--green);"></i>Green: Accounted For (✓ Done)</span>
+          <span><i class="legend-dot" style="background:var(--red);"></i>Red: Won't Do (✕)</span>
+          <span><i class="legend-dot" style="background:var(--gray);"></i>Gray: Unaccounted For</span>
+        </div>
+
+        <div class="stacked-bar" id="overallStackedBar">
+          <div class="bar-seg-green" id="segGreen" style="width:0%;"></div>
+          <div class="bar-seg-red" id="segRed" style="width:0%;"></div>
+          <div class="bar-seg-gray" id="segGray" style="width:100%;"></div>
+        </div>
+
+        <div class="stats-mini">
+          <div class="stat-box">
+            <div class="s-label">GREEN • ACCOUNTED FOR</div>
+            <div class="s-val" id="statGreenMins" style="color:var(--green);">0m</div>
+          </div>
+          <div class="stat-box">
+            <div class="s-label">RED • WON'T DO</div>
+            <div class="s-val" id="statRedMins" style="color:var(--red);">0m</div>
+          </div>
+          <div class="stat-box">
+            <div class="s-label">GRAY • UNACCOUNTED FOR</div>
+            <div class="s-val" id="statGrayMins" style="color:#475569;">0m</div>
+          </div>
+        </div>
+
+        <div id="visualStyleContainer"></div>
+        <div class="sub" id="reviewGeneratedMeta">Click Generate to inspect current minute breakdown (also auto-archives &amp; resets after Saturday 00:00).</div>
+      </div>
+
+      <div class="breakdown-wide-grid">
         <div class="card">
           <div class="section-head">
             <h2>History Log (✓ Done &amp; ✕ Won't Do)</h2>
             <span class="sub" id="historyCount">0 entries</span>
           </div>
           <div class="log-list" id="historyLogList"></div>
-        </div>
-      </div>
-
-      <div>
-        <div class="card">
-          <div class="section-head">
-            <h2>Bird's-Eye Minute Breakdown</h2>
-            <div style="display:flex; gap:6px;">
-              <button type="button" class="small" id="generateReviewBtn">Generate</button>
-              <button type="button" class="ghost small" id="archiveResetNowBtn">Archive &amp; Reset Week</button>
-            </div>
-          </div>
-
-          <div class="legend-row">
-            <span><i class="legend-dot" style="background:var(--green);"></i>Accounted For (Green)</span>
-            <span><i class="legend-dot" style="background:var(--red);"></i>Won't Do (Red)</span>
-            <span><i class="legend-dot" style="background:var(--gray);"></i>Unaccounted For (Gray)</span>
-          </div>
-
-          <div class="stacked-bar" id="overallStackedBar">
-            <div class="bar-seg-green" id="segGreen" style="width:0%;"></div>
-            <div class="bar-seg-red" id="segRed" style="width:0%;"></div>
-            <div class="bar-seg-gray" id="segGray" style="width:100%;"></div>
-          </div>
-
-          <div class="stats-mini">
-            <div class="stat-box">
-              <div class="s-label">GREEN • DONE</div>
-              <div class="s-val" id="statGreenMins" style="color:var(--green);">0m</div>
-            </div>
-            <div class="stat-box">
-              <div class="s-label">RED • WON'T DO</div>
-              <div class="s-val" id="statRedMins" style="color:var(--red);">0m</div>
-            </div>
-            <div class="stat-box">
-              <div class="s-label">GRAY • UNACCOUNTED</div>
-              <div class="s-val" id="statGrayMins" style="color:#475569;">0m</div>
-            </div>
-          </div>
-
-          <div class="day-bars" id="dayBarsChart"></div>
-          <div class="sub" id="reviewGeneratedMeta">Click Generate to inspect current minute breakdown (also auto-archives &amp; resets after Saturday 00:00).</div>
         </div>
 
         <div class="card">
@@ -691,24 +744,12 @@
           </div>
           <div id="weeklyArchivesList"></div>
         </div>
-
-        <div class="card">
-          <div class="section-head">
-            <h2>Quick Capture &amp; Notes</h2>
-            <span class="sub" id="captureCount">0 open</span>
-          </div>
-          <form id="captureForm" style="display:flex; gap:6px; margin-bottom:10px;">
-            <input type="text" id="captureInput" placeholder="Freestyle note or idea..." style="flex:1;" required />
-            <button type="submit" class="small">+ Save</button>
-          </form>
-          <div id="captureList"></div>
-        </div>
       </div>
-    </div>
+    </section>
   </div>
 
   <script>
-    const STORAGE_KEY = 'life_everything_hub_v4';
+    const STORAGE_KEY = 'life_everything_hub_v5';
     const WEEKDAYS = [
       { idx: 0, key: 'sun', short: 'SUN', full: 'Sunday' },
       { idx: 1, key: 'mon', short: 'MON', full: 'Monday' },
@@ -753,17 +794,13 @@
       return `${mins}m`;
     }
 
-    // Returns the Saturday 00:00 timestamp that ended the most recent completed Saturday-to-Friday or Sunday-to-Saturday boundary.
-    // Specifically: whenever current time is at or past Saturday 00:00 of the current calendar week, the Saturday 00:00 mark for this week has passed.
     function getMostRecentSaturdayMidnight(now = new Date()) {
       const d = new Date(now);
-      const dayOfWeek = d.getDay(); // 0=Sun ... 6=Sat
+      const dayOfWeek = d.getDay();
       const satMidnight = new Date(d);
       satMidnight.setHours(0, 0, 0, 0);
       satMidnight.setDate(d.getDate() + (6 - dayOfWeek));
-      if (now >= satMidnight) {
-        return satMidnight.getTime();
-      }
+      if (now >= satMidnight) return satMidnight.getTime();
       satMidnight.setDate(satMidnight.getDate() - 7);
       return satMidnight.getTime();
     }
@@ -771,9 +808,8 @@
     function getCycleIdForDate(now = new Date()) {
       const satEnd = getMostRecentSaturdayMidnight(now);
       const cycleStart = new Date(satEnd - 6 * 24 * 3600 * 1000);
-      const cycleEnd = new Date(satEnd);
       const fmt = (dt) => dt.toISOString().slice(0, 10);
-      return `${fmt(cycleStart)}_to_${fmt(cycleEnd)}`;
+      return `${fmt(cycleStart)}_to_${fmt(new Date(satEnd))}`;
     }
 
     const DEFAULT_STATE = {
@@ -830,15 +866,17 @@
     };
 
     function normalizeSlot(slot) {
-      let status = slot.status;
-      if (!status) {
-        status = slot.done ? 'done' : 'pending';
-      }
+      const status = slot.status || (slot.done ? 'done' : 'pending');
       return { ...slot, status };
     }
 
     function loadSavedState() {
-      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem('life_everything_hub_v3') || 'null');
+      const raw = JSON.parse(
+        localStorage.getItem(STORAGE_KEY) ||
+        localStorage.getItem('life_everything_hub_v4') ||
+        localStorage.getItem('life_everything_hub_v3') ||
+        'null'
+      );
       if (!raw || !raw.slots) return DEFAULT_STATE;
       const mergedSlots = {};
       WEEKDAYS.forEach(w => {
@@ -859,40 +897,63 @@
     const todayKey = detectTodayKey();
     let selectedDayKey = todayKey;
     let activeSpace = 'All';
+    let activeMainTab = 'rundown';
+    let breakdownStyle = 'bars';
     let deferredInstallPrompt = null;
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
+    function switchMainTab(tab) {
+      activeMainTab = tab;
+      document.getElementById('rundownSection').style.display = tab === 'rundown' ? 'grid' : 'none';
+      document.getElementById('breakdownSection').style.display = tab === 'breakdown' ? 'block' : 'none';
+      document.getElementById('tabRundownBtn').className = tab === 'rundown' ? 'small tab-active' : 'ghost small';
+      document.getElementById('tabBreakdownBtn').className = tab === 'breakdown' ? 'small tab-active' : 'ghost small';
+      if (tab === 'breakdown') {
+        renderBreakdownVisuals(' (Refreshed on tab open)');
+        renderHistoryLog();
+        renderWeeklyArchives();
+      }
+    }
+
     function computeBreakdown(slotsMap = state.slots) {
       let greenMins = 0, redMins = 0, grayMins = 0;
       let greenCount = 0, redCount = 0, grayCount = 0;
       const perDay = {};
+      const perSpace = {};
 
       WEEKDAYS.forEach(d => {
         let dGreen = 0, dRed = 0, dGray = 0;
         (slotsMap[d.key] || []).forEach(slot => {
           const mins = getSlotMinutes(slot);
+          const sp = slot.spaceName || slot.category || 'General';
+          if (!perSpace[sp]) perSpace[sp] = { greenMins: 0, redMins: 0, grayMins: 0, total: 0 };
+          perSpace[sp].total += mins;
+
           if (slot.status === 'done') {
             greenMins += mins;
             greenCount += 1;
             dGreen += mins;
+            perSpace[sp].greenMins += mins;
           } else if (slot.status === 'wontdo') {
             redMins += mins;
             redCount += 1;
             dRed += mins;
+            perSpace[sp].redMins += mins;
           } else {
             grayMins += mins;
             grayCount += 1;
             dGray += mins;
+            perSpace[sp].grayMins += mins;
           }
         });
         perDay[d.key] = { greenMins: dGreen, redMins: dRed, grayMins: dGray, total: dGreen + dRed + dGray };
       });
 
       const totalMins = greenMins + redMins + grayMins;
-      return { greenMins, redMins, grayMins, greenCount, redCount, grayCount, totalMins, perDay };
+      return { greenMins, redMins, grayMins, greenCount, redCount, grayCount, totalMins, perDay, perSpace };
     }
 
     function buildWeekSnapshot(reason = 'Manual Snapshot') {
@@ -960,29 +1021,86 @@
       document.getElementById('statRedMins').textContent = `${b.redMins}m (${b.redCount})`;
       document.getElementById('statGrayMins').textContent = `${b.grayMins}m (${b.grayCount})`;
 
-      const chart = document.getElementById('dayBarsChart');
-      chart.innerHTML = '';
-      const maxDay = Math.max(60, ...WEEKDAYS.map(d => b.perDay[d.key].total));
+      const viz = document.getElementById('visualStyleContainer');
+      viz.innerHTML = '';
 
-      WEEKDAYS.forEach(d => {
-        const info = b.perDay[d.key];
-        const scale = (info.total / maxDay) * 76;
-        const gH = info.total ? (info.greenMins / info.total) * scale : 0;
-        const rH = info.total ? (info.redMins / info.total) * scale : 0;
-        const aH = info.total ? (info.grayMins / info.total) * scale : 0;
+      if (breakdownStyle === 'bars') {
+        const chart = document.createElement('div');
+        chart.className = 'day-bars';
+        const maxDay = Math.max(60, ...WEEKDAYS.map(d => b.perDay[d.key].total));
 
-        const col = document.createElement('div');
-        col.className = 'day-col-wrap';
-        col.innerHTML = `
-          <div class="day-col-stack" title="${d.full}: ${info.greenMins}m Done, ${info.redMins}m Won't Do, ${info.grayMins}m Unaccounted">
-            <div style="height:${gH}px; background:var(--green);"></div>
-            <div style="height:${rH}px; background:var(--red);"></div>
-            <div style="height:${aH}px; background:var(--gray);"></div>
-          </div>
-          <span class="day-col-lbl">${d.short}</span>
-        `;
-        chart.appendChild(col);
-      });
+        WEEKDAYS.forEach(d => {
+          const info = b.perDay[d.key];
+          const scale = (info.total / maxDay) * 88;
+          const gH = info.total ? (info.greenMins / info.total) * scale : 0;
+          const rH = info.total ? (info.redMins / info.total) * scale : 0;
+          const aH = info.total ? (info.grayMins / info.total) * scale : 0;
+
+          const col = document.createElement('div');
+          col.className = 'day-col-wrap';
+          col.innerHTML = `
+            <div class="day-col-stack" title="${d.full}: ${info.greenMins}m Done, ${info.redMins}m Won't Do, ${info.grayMins}m Unaccounted">
+              <div style="height:${gH}px; background:var(--green);"></div>
+              <div style="height:${rH}px; background:var(--red);"></div>
+              <div style="height:${aH}px; background:var(--gray);"></div>
+            </div>
+            <span class="day-col-lbl">${d.short}</span>
+          `;
+          chart.appendChild(col);
+        });
+        viz.appendChild(chart);
+      } else if (breakdownStyle === 'tiles') {
+        const grid = document.createElement('div');
+        grid.className = 'matrix-grid';
+
+        WEEKDAYS.forEach(d => {
+          const info = b.perDay[d.key];
+          const pctDone = info.total ? Math.round((info.greenMins / info.total) * 100) : 0;
+          const tile = document.createElement('div');
+          tile.className = 'matrix-tile';
+          tile.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; font-weight:800; font-size:0.88rem;">
+              <span>${d.full}</span>
+              <span class="badge-chip">${pctDone}% Green</span>
+            </div>
+            <div style="margin-top:8px; font-size:0.78rem; display:flex; flex-direction:column; gap:3px;">
+              <span style="color:var(--green); font-weight:700;">● Green Done: ${info.greenMins}m</span>
+              <span style="color:var(--red); font-weight:700;">● Red Won't Do: ${info.redMins}m</span>
+              <span style="color:#475569; font-weight:700;">● Gray Unaccounted: ${info.grayMins}m</span>
+            </div>
+          `;
+          grid.appendChild(tile);
+        });
+        viz.appendChild(grid);
+      } else if (breakdownStyle === 'spaces') {
+        const keys = Object.keys(b.perSpace);
+        if (!keys.length) {
+          viz.innerHTML = '<p class="sub">No space minutes recorded yet.</p>';
+        } else {
+          keys.forEach(sp => {
+            const spInfo = b.perSpace[sp];
+            const spTotal = spInfo.total || 1;
+            const sg = (spInfo.greenMins / spTotal) * 100;
+            const sr = (spInfo.redMins / spTotal) * 100;
+            const sa = Math.max(0, 100 - sg - sr);
+
+            const row = document.createElement('div');
+            row.className = 'area-row';
+            row.innerHTML = `
+              <div style="display:flex; justify-content:space-between; font-weight:700; font-size:0.86rem; margin-bottom:6px;">
+                <span>${sp}</span>
+                <span>${spInfo.greenMins}m Green • ${spInfo.redMins}m Red • ${spInfo.grayMins}m Gray (${spInfo.total}m total)</span>
+              </div>
+              <div class="stacked-bar" style="height:12px; margin-bottom:0;">
+                <div class="bar-seg-green" style="width:${sg}%;"></div>
+                <div class="bar-seg-red" style="width:${sr}%;"></div>
+                <div class="bar-seg-gray" style="width:${sa}%;"></div>
+              </div>
+            `;
+            viz.appendChild(row);
+          });
+        }
+      }
 
       const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       document.getElementById('reviewGeneratedMeta').textContent =
@@ -1028,9 +1146,7 @@
         dlBtn.type = 'button';
         dlBtn.className = 'ghost small';
         dlBtn.textContent = 'Download JSON';
-        dlBtn.onclick = () => {
-          downloadJsonFile(`week-breakdown-${wk.id}.json`, wk);
-        };
+        dlBtn.onclick = () => downloadJsonFile(`week-breakdown-${wk.id}.json`, wk);
 
         row.appendChild(info);
         row.appendChild(dlBtn);
@@ -1048,7 +1164,7 @@
         return;
       }
 
-      state.history.slice(0, 60).forEach(entry => {
+      state.history.slice(0, 80).forEach(entry => {
         const div = document.createElement('div');
         div.className = 'log-item';
         const isDone = entry.outcome === 'done';
@@ -1154,6 +1270,7 @@
       const dayObj = WEEKDAYS.find(w => w.key === selectedDayKey) || WEEKDAYS[1];
       slot.status = outcome;
       slot.done = outcome === 'done';
+      slot.resolvedAt = Date.now();
 
       state.history.unshift({
         id: 'hist_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
@@ -1172,6 +1289,15 @@
       renderHistoryLog();
     }
 
+    function resetSlotToUntouched(slot) {
+      slot.status = 'pending';
+      slot.done = false;
+      slot.resolvedAt = null;
+      saveState();
+      renderTimeline();
+      renderHistoryLog();
+    }
+
     function renderTimeline() {
       const dayObj = WEEKDAYS.find(w => w.key === selectedDayKey) || WEEKDAYS[1];
       const freeNotice = document.getElementById('freeDayNotice');
@@ -1179,14 +1305,22 @@
         ? '<div class="free-banner">Thursday — FREE DAY from scheduled 300L lectures. Use your minute blocks below for study, ministry, or personal tasks.</div>'
         : '';
 
-      const rawSlots = [...(state.slots[selectedDayKey] || [])].sort(
-        (a, b) => timeToMinutes(a.start) - timeToMinutes(b.start)
-      );
+      // Keep untouched/pending blocks at the top; move resolved (Done / Won't Do) blocks down so next-up items stay on top.
+      const rawSlots = [...(state.slots[selectedDayKey] || [])].sort((a, b) => {
+        const aResolved = (a.status === 'done' || a.status === 'wontdo') ? 1 : 0;
+        const bResolved = (b.status === 'done' || b.status === 'wontdo') ? 1 : 0;
+        if (aResolved !== bResolved) return aResolved - bResolved;
+        if (aResolved === 1 && bResolved === 1) {
+          return (a.resolvedAt || 0) - (b.resolvedAt || 0);
+        }
+        return timeToMinutes(a.start) - timeToMinutes(b.start);
+      });
+
       const filtered = rawSlots.filter(matchesSpace);
 
       document.getElementById('rundownHeading').textContent = `${dayObj.full} Rundown`;
       document.getElementById('rundownSummary').textContent =
-        `${filtered.length} block${filtered.length === 1 ? '' : 's'} • Minute view`;
+        `${filtered.length} block${filtered.length === 1 ? '' : 's'} • Active on top, resolved below`;
 
       const container = document.getElementById('timelineContainer');
       container.innerHTML = '';
@@ -1235,18 +1369,28 @@
         doneBtn.type = 'button';
         doneBtn.className = 'ghost small btn-done' + (slot.status === 'done' ? ' is-selected' : '');
         doneBtn.textContent = '✓';
-        doneBtn.title = 'Mark Done & log to History';
+        doneBtn.title = 'Mark Done & move down';
         doneBtn.onclick = () => recordSlotOutcome(slot, 'done');
 
         const wontDoBtn = document.createElement('button');
         wontDoBtn.type = 'button';
         wontDoBtn.className = 'ghost small btn-wontdo' + (slot.status === 'wontdo' ? ' is-selected' : '');
         wontDoBtn.textContent = '✕';
-        wontDoBtn.title = 'Mark Won\'t Do & log to History';
+        wontDoBtn.title = 'Mark Won\'t Do & move down';
         wontDoBtn.onclick = () => recordSlotOutcome(slot, 'wontdo');
 
         actions.appendChild(doneBtn);
         actions.appendChild(wontDoBtn);
+
+        if (slot.status === 'done' || slot.status === 'wontdo') {
+          const resetBtn = document.createElement('button');
+          resetBtn.type = 'button';
+          resetBtn.className = 'ghost small';
+          resetBtn.textContent = '↺ Reset';
+          resetBtn.title = 'Return block back to untouched / unaccounted';
+          resetBtn.onclick = () => resetSlotToUntouched(slot);
+          actions.appendChild(resetBtn);
+        }
 
         bodyCol.appendChild(left);
         bodyCol.appendChild(actions);
@@ -1315,6 +1459,20 @@
       showSpaceFeedback._t = setTimeout(() => { el.textContent = ''; }, 2400);
     }
 
+    function setBreakdownStyle(style) {
+      breakdownStyle = style;
+      document.getElementById('styleBarsBtn').className = style === 'bars' ? 'ghost small tab-active' : 'ghost small';
+      document.getElementById('styleTilesBtn').className = style === 'tiles' ? 'ghost small tab-active' : 'ghost small';
+      document.getElementById('styleSpacesBtn').className = style === 'spaces' ? 'ghost small tab-active' : 'ghost small';
+      renderBreakdownVisuals();
+    }
+
+    document.getElementById('tabRundownBtn').addEventListener('click', () => switchMainTab('rundown'));
+    document.getElementById('tabBreakdownBtn').addEventListener('click', () => switchMainTab('breakdown'));
+    document.getElementById('styleBarsBtn').addEventListener('click', () => setBreakdownStyle('bars'));
+    document.getElementById('styleTilesBtn').addEventListener('click', () => setBreakdownStyle('tiles'));
+    document.getElementById('styleSpacesBtn').addEventListener('click', () => setBreakdownStyle('spaces'));
+
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
@@ -1335,6 +1493,7 @@
 
     document.getElementById('jumpTodayBtn').addEventListener('click', () => {
       selectedDayKey = todayKey;
+      switchMainTab('rundown');
       renderAll();
     });
 
