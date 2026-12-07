@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Life &amp; Everything Hub — Daily Minute Rundown</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --active-fill: #2563eb;
+      --active-text: #ffffff;
+      --active-soft: #eff6ff;
+
+      --academics: #2563eb;
+      --academics-bg: #eff6ff;
+      --ministry: #7c3aed;
+      --ministry-bg: #f5f3ff;
+      --personal: #0d9488;
+      --personal-bg: #f0fdfa;
+      --break-c: #d97706;
+      --break-bg: #fffbeb;
+      --custom-c: #db2777;
+      --custom-bg: #fdf2f8;
+
+      --green: #15803d;
+      --amber: #d97706;
+      --red: #dc2626;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .app {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 18px 16px 72px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
+    }
+
+    .header .sub {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button, input, select {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    input, select {
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 11px;
+    }
+
+    button {
+      cursor: pointer;
+      background: var(--active-fill);
+      color: #fff;
+      border-color: var(--active-fill);
+      font-weight: 600;
+      padding: 9px 13px;
+      transition: transform 0.06s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover { opacity: 0.94; }
+    button:active { transform: scale(0.99); }
+
+    button.ghost {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    button.small {
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+
+    .day-strip-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .day-strip-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .days-grid {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 6px;
+      }
+    }
+
+    .day-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 12px 8px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      text-align: center;
+    }
+
+    .day-box .d-short {
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .day-box .d-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .day-box.is-today-filled {
+      background: var(--active-fill);
+      border-color: var(--active-fill);
+      color: var(--active-text);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.24);
+    }
+
+    .day-box.is-today-filled .d-sub {
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .day-box.is-selected:not(.is-today-filled) {
+      background: var(--active-soft);
+      border-color: var(--active-fill);
+      color: var(--active-fill);
+    }
+
+    .spaces-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .pill {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .pill.active {
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
+    }
+
+    .new-space-inline {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .new-space-inline input {
+      padding: 6px 10px;
+      font-size: 0.84rem;
+      width: 150px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.08rem;
+    }
+
+    .badge-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--active-soft);
+      color: var(--active-fill);
+    }
+
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slot-row {
+      display: grid;
+      grid-template-columns: 118px 1fr;
+      gap: 12px;
+      align-items: stretch;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-left-width: 5px;
+    }
+
+    @media (max-width: 520px) {
+      .slot-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+    }
+
+    .slot-row.cat-academics { border-left-color: var(--academics); }
+    .slot-row.cat-ministry  { border-left-color: var(--ministry); }
+    .slot-row.cat-personal  { border-left-color: var(--personal); }
+    .slot-row.cat-break     { border-left-color: var(--break-c); background: #fffdf7; }
+    .slot-row.cat-custom    { border-left-color: var(--custom-c); }
+
+    .slot-row.done-slot {
+      opacity: 0.62;
+    }
+
+    .slot-time {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .slot-range {
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: var(--text);
+    }
+
+    .slot-dur {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .slot-body {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .slot-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+
+    .slot-row.done-slot .slot-title {
+      text-decoration: line-through;
+    }
+
+    .slot-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 5px;
+      align-items: center;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .tag.academics { background: var(--academics-bg); color: var(--academics); }
+    .tag.ministry  { background: var(--ministry-bg); color: var(--ministry); }
+    .tag.personal  { background: var(--personal-bg); color: var(--personal); }
+    .tag.break     { background: var(--break-bg); color: var(--break-c); }
+    .tag.custom    { background: var(--custom-bg); color: var(--custom-c); }
+
+    .slot-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .slot-actions {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .add-slot-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 600px) {
+      .add-slot-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .add-slot-grid .span-2 { grid-column: span 2; }
+    .add-slot-grid .span-all { grid-column: 1 / -1; }
+
+    .capture-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--green);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      background: var(--surface-2);
+    }
+
+    .capture-item.age-amber { border-left-color: var(--amber); }
+    .capture-item.age-red   { border-left-color: var(--red); background: #fef2f2; }
+
+    .capture-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .capture-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .free-banner {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .hidden-file { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div>
+        <h1>Life &amp; Everything Hub</h1>
+        <div class="sub" id="liveClockLine">Loading current day &amp; time...</div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="ghost small" id="jumpTodayBtn">Jump to Today</button>
+        <button type="button" class="ghost small" id="notifBtn">Enable Alerts</button>
+        <button type="button" class="ghost small" id="exportBtn">Export JSON</button>
+        <button type="button" class="ghost small" id="importBtn">Import JSON</button>
+        <input type="file" id="importFile" class="hidden-file" accept=".json" />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="day-strip-top">
+        <span class="day-strip-label">Weekday Strip (Mon–Fri) • Active Day Highlighted</span>
+        <span class="badge-chip" id="activeDayIndicator">Active Day</span>
+      </div>
+      <div class="days-grid" id="daysGrid"></div>
+    </div>
+
+    <div class="spaces-row">
+      <div class="pills" id="spacePills"></div>
+      <div class="new-space-inline">
+        <input type="text" id="newSpaceInput" placeholder="New space (e.g. Health)" />
+        <button type="button" class="ghost small" id="addSpaceBtn">+ Space</button>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <div class="card">
+        <div class="section-head">
+          <h2 id="rundownHeading">Daily Rundown</h2>
+          <span class="sub" id="rundownSummary"></span>
+        </div>
+
+        <div id="freeDayNotice"></div>
+        <div class="timeline" id="timelineContainer"></div>
+
+        <form class="add-slot-grid" id="addSlotForm">
+          <input type="time" id="slotStart" value="07:10" required title="Start time" />
+          <input type="time" id="slotEnd" value="07:20" required title="End time" />
+          <select id="slotCategory">
+            <option value="academics">Academics</option>
+            <option value="ministry">Ministry</option>
+            <option value="personal">Personal</option>
+            <option value="break">Break / Buffer</option>
+            <option value="custom">Custom Space</option>
+          </select>
+          <input type="text" id="slotTitle" class="span-2" placeholder="Activity or break (e.g. 7:10–7:20 Break or MTH 304 Problem Set)" required />
+          <input type="text" id="slotCustomSpace" placeholder="Space / Note (optional)" />
+          <button type="submit" class="span-all">+ Add Time Block to This Day</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2>Quick Capture &amp; Notes</h2>
+          <span class="sub" id="captureCount">0 open</span>
+        </div>
+
+        <form id="captureForm" style="display:flex; gap:6px; margin-bottom:10px;">
+          <input type="text" id="captureInput" placeholder="Capture task, note, or idea..." style="flex:1;" required />
+          <button type="submit" class="small">+ Save</button>
+        </form>
+
+        <div id="captureList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'life_everything_hub_v2';
+    const WEEKDAYS = [
+      { idx: 1, key: 'mon', short: 'MON', full: 'Monday' },
+      { idx: 2, key: 'tue', short: 'TUE', full: 'Tuesday' },
+      { idx: 3, key: 'wed', short: 'WED', full: 'Wednesday' },
+      { idx: 4, key: 'thu', short: 'THU', full: 'Thursday' },
+      { idx: 5, key: 'fri', short: 'FRI', full: 'Friday' }
+    ];
+
+    function detectTodayKey() {
+      const d = new Date().getDay();
+      if (d >= 1 && d <= 5) return WEEKDAYS[d - 1].key;
+      return 'mon';
+    }
+
+    function timeToMinutes(hhmm) {
+      const [h, m] = hhmm.split(':').map(Number);
+      return (h || 0) * 60 + (m || 0);
+    }
+
+    function format12h(hhmm) {
+      const [hRaw, mRaw] = hhmm.split(':').map(Number);
+      const h = hRaw || 0;
+      const m = mRaw || 0;
+      const suffix = h >= 12 ? 'PM' : 'AM';
+      const h12 = h % 12 === 0 ? 12 : h % 12;
+      return `${h12}:${String(m).padStart(2, '0')} ${suffix}`;
+    }
+
+    function formatDuration(startHHMM, endHHMM) {
+      const diff = timeToMinutes(endHHMM) - timeToMinutes(startHHMM);
+      if (diff <= 0) return 'Custom';
+      const hrs = Math.floor(diff / 60);
+      const mins = diff % 60;
+      if (hrs && mins) return `${hrs}h ${mins}m (${diff}m)`;
+      if (hrs) return `${hrs}h (${diff}m)`;
+      return `${mins}m`;
+    }
+
+    const DEFAULT_STATE = {
+      customSpaces: [],
+      slots: {
+        mon: [
+          { id: 'm1', start: '06:00', end: '07:00', title: 'Morning Devotional, Planning & Reset', category: 'ministry', spaceName: 'Ministry', note: 'Set daily priorities', done: false },
+          { id: 'm2', start: '07:00', end: '07:10', title: 'Prep & Pack Bag', category: 'personal', spaceName: 'Personal', note: '10m transition', done: false },
+          { id: 'm3', start: '07:10', end: '07:20', title: 'Short Break / Stretch & Hydrate', category: 'break', spaceName: 'Personal', note: '10m break', done: false },
+          { id: 'm4', start: '08:00', end: '10:00', title: 'CSC 309 – Artificial Intelligence', category: 'academics', spaceName: 'Academics', note: '300L 1st Sem Lecture', done: false },
+          { id: 'm5', start: '10:00', end: '12:00', title: 'MTH 304 – Complex Analysis I', category: 'academics', spaceName: 'Academics', note: '300L 1st Sem Lecture', done: false },
+          { id: 'm6', start: '18:00', end: '19:30', title: 'Evening Study / Ministry Follow-up', category: 'ministry', spaceName: 'Ministry', note: 'Notes & outreach sync', done: false }
+        ],
+        tue: [
+          { id: 't1', start: '06:00', end: '07:00', title: 'Morning Routine & Focus Block', category: 'personal', spaceName: 'Personal', note: '60m block', done: false },
+          { id: 't2', start: '07:10', end: '07:20', title: 'Morning Break', category: 'break', spaceName: 'Personal', note: '10m break', done: false },
+          { id: 't3', start: '10:00', end: '12:00', title: 'MTH 307 – Real Analysis II', category: 'academics', spaceName: 'Academics', note: '300L 1st Sem Lecture', done: false },
+          { id: 't4', start: '14:00', end: '15:30', title: 'Real Analysis II Practice & Personal Tasks', category: 'academics', spaceName: 'Academics', note: 'Problem sets & errands', done: false }
+        ],
+        wed: [
+          { id: 'w1', start: '06:00', end: '07:00', title: 'Morning Devotional & Midweek Check-in', category: 'ministry', spaceName: 'Ministry', note: '60m block', done: false },
+          { id: 'w2', start: '07:10', end: '07:20', title: 'Quick Break', category: 'break', spaceName: 'Personal', note: '10m break', done: false },
+          { id: 'w3', start: '08:00', end: '10:00', title: 'MTH 300 – Abstract Algebra I', category: 'academics', spaceName: 'Academics', note: '300L 1st Sem Lecture', done: false },
+          { id: 'w4', start: '10:00', end: '12:00', title: 'MTH 303 – Vector and Tensor Analysis', category: 'academics', spaceName: 'Academics', note: '300L 1st Sem Lecture', done: false },
+          { id: 'w5', start: '17:30', end: '19:00', title: 'Evening Personal & Ministry Prep', category: 'personal', spaceName: 'Personal', note: 'Midweek reset', done: false }
+        ],
+        thu: [
+          { id: 'th1', start: '06:30', end: '07:30', title: 'Morning Routine & Spiritual Reset', category: 'ministry', spaceName: 'Ministry', note: 'Free Day morning block', done: false },
+          { id: 'th2', start: '09:00', end: '11:00', title: 'FREE DAY — Deep Work / Catch-Up / Projects', category: 'personal', spaceName: 'Personal', note: 'No scheduled 300L lectures', done: false },
+          { id: 'th3', start: '11:00', end: '11:15', title: '15-Minute Break', category: 'break', spaceName: 'Personal', note: '15m break', done: false }
+        ],
+        fri: [
+          { id: 'f1', start: '06:30', end: '07:30', title: 'Morning Prep & Weekly Wrap-Up', category: 'personal', spaceName: 'Personal', note: '60m block', done: false },
+          { id: 'f2', start: '10:00', end: '12:00', title: 'MTH 301 – Metric Space Topology', category: 'academics', spaceName: 'Academics', note: '300L 1st Sem Lecture', done: false },
+          { id: 'f3', start: '15:00', end: '16:30', title: 'Ministry & Life Admin Review', category: 'ministry', spaceName: 'Ministry', note: 'End-of-week notes', done: false }
+        ]
+      },
+      captures: [
+        { id: 'c1', text: 'Review CSC 309 & MTH 304 lecture notes', createdAt: Date.now() - 3600 * 1000 * 5, done: false },
+        { id: 'c2', text: 'Follow up on ministry & personal action items', createdAt: Date.now() - 3600 * 1000 * 30, done: false }
+      ]
+    };
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || DEFAULT_STATE;
+    const todayKey = detectTodayKey();
+    let selectedDayKey = todayKey;
+    let activeSpace = 'All';
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function updateClockBanner() {
+      const now = new Date();
+      const todayObj = WEEKDAYS.find(w => w.key === todayKey) || WEEKDAYS[0];
+      const formattedTime = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const formattedDate = now.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+      document.getElementById('liveClockLine').textContent =
+        `${formattedDate} • ${formattedTime} • Today is ${todayObj.full}`;
+    }
+
+    function renderDaysStrip() {
+      const grid = document.getElementById('daysGrid');
+      grid.innerHTML = '';
+
+      WEEKDAYS.forEach((day) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'day-box';
+        if (day.key === todayKey) btn.classList.add('is-today-filled');
+        if (day.key === selectedDayKey) btn.classList.add('is-selected');
+
+        const count = (state.slots[day.key] || []).length;
+        btn.innerHTML = `
+          <span class="d-short">${day.short}</span>
+          <span class="d-sub">${day.key === todayKey ? 'TODAY' : `${count} block${count === 1 ? '' : 's'}`}</span>
+        `;
+        btn.onclick = () => {
+          selectedDayKey = day.key;
+          renderAll();
+        };
+        grid.appendChild(btn);
+      });
+
+      const activeObj = WEEKDAYS.find(w => w.key === selectedDayKey) || WEEKDAYS[0];
+      document.getElementById('activeDayIndicator').textContent =
+        selectedDayKey === todayKey ? `Showing Today: ${activeObj.full}` : `Viewing ${activeObj.full} (Today: ${WEEKDAYS.find(w => w.key === todayKey)?.full})`;
+    }
+
+    function renderSpaces() {
+      const pills = document.getElementById('spacePills');
+      const baseSpaces = ['All', 'Academics', 'Ministry', 'Personal', 'Breaks', ...state.customSpaces];
+      pills.innerHTML = '';
+
+      baseSpaces.forEach((sp) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pill' + (activeSpace === sp ? ' active' : '');
+        btn.textContent = sp;
+        btn.onclick = () => {
+          activeSpace = sp;
+          renderTimeline();
+          renderSpaces();
+        };
+        pills.appendChild(btn);
+      });
+    }
+
+    function matchesSpace(slot) {
+      if (activeSpace === 'All') return true;
+      if (activeSpace === 'Academics') return slot.category === 'academics';
+      if (activeSpace === 'Ministry') return slot.category === 'ministry';
+      if (activeSpace === 'Personal') return slot.category === 'personal';
+      if (activeSpace === 'Breaks') return slot.category === 'break';
+      return (slot.spaceName || '').toLowerCase() === activeSpace.toLowerCase() || slot.category === 'custom';
+    }
+
+    function renderTimeline() {
+      const dayObj = WEEKDAYS.find(w => w.key === selectedDayKey) || WEEKDAYS[0];
+      const freeNotice = document.getElementById('freeDayNotice');
+      freeNotice.innerHTML = selectedDayKey === 'thu'
+        ? '<div class="free-banner">Thursday — FREE DAY from scheduled 300L lectures. Use your minute blocks below for study, ministry, or personal tasks.</div>'
+        : '';
+
+      const rawSlots = [...(state.slots[selectedDayKey] || [])].sort(
+        (a, b) => timeToMinutes(a.start) - timeToMinutes(b.start)
+      );
+      const filtered = rawSlots.filter(matchesSpace);
+
+      document.getElementById('rundownHeading').textContent = `${dayObj.full} Rundown`;
+      document.getElementById('rundownSummary').textContent =
+        `${filtered.length} time block${filtered.length === 1 ? '' : 's'} • Hour & minute view`;
+
+      const container = document.getElementById('timelineContainer');
+      container.innerHTML = '';
+
+      if (!filtered.length) {
+        container.innerHTML = '<p class="sub">No blocks in this space for this day yet. Add one below.</p>';
+        return;
+      }
+
+      filtered.forEach((slot) => {
+        const row = document.createElement('div');
+        row.className = `slot-row cat-${slot.category || 'personal'}` + (slot.done ? ' done-slot' : '');
+
+        const timeCol = document.createElement('div');
+        timeCol.className = 'slot-time';
+        timeCol.innerHTML = `
+          <span class="slot-range">${format12h(slot.start)} – ${format12h(slot.end)}</span>
+          <span class="slot-dur">${formatDuration(slot.start, slot.end)}</span>
+        `;
+
+        const bodyCol = document.createElement('div');
+        bodyCol.className = 'slot-body';
+
+        const left = document.createElement('div');
+        left.innerHTML = `
+          <div class="slot-title">${slot.title}</div>
+          <div class="slot-meta">
+            <span class="tag ${slot.category || 'personal'}">${slot.spaceName || slot.category || 'General'}</span>
+            ${slot.note ? `<span class="slot-note">${slot.note}</span>` : ''}
+          </div>
+        `;
+
+        const actions = document.createElement('div');
+        actions.className = 'slot-actions';
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'ghost small';
+        toggleBtn.textContent = slot.done ? 'Undo' : '✓';
+        toggleBtn.title = 'Toggle complete';
+        toggleBtn.onclick = () => {
+          slot.done = !slot.done;
+          saveState();
+          renderTimeline();
+        };
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'ghost small';
+        delBtn.textContent = '×';
+        delBtn.title = 'Delete block';
+        delBtn.onclick = () => {
+          state.slots[selectedDayKey] = (state.slots[selectedDayKey] || []).filter(s => s.id !== slot.id);
+          saveState();
+          renderDaysStrip();
+          renderTimeline();
+        };
+
+        actions.appendChild(toggleBtn);
+        actions.appendChild(delBtn);
+
+        bodyCol.appendChild(left);
+        bodyCol.appendChild(actions);
+
+        row.appendChild(timeCol);
+        row.appendChild(bodyCol);
+        container.appendChild(row);
+      });
+    }
+
+    function renderCaptures() {
+      const list = document.getElementById('captureList');
+      const openItems = state.captures.filter(c => !c.done);
+      document.getElementById('captureCount').textContent = `${openItems.length} open`;
+      list.innerHTML = '';
+
+      if (!state.captures.length) {
+        list.innerHTML = '<p class="sub">No quick notes or tasks yet.</p>';
+        return;
+      }
+
+      const now = Date.now();
+      state.captures.forEach((item) => {
+        const hoursOld = Math.max(0, (now - (item.createdAt || now)) / (1000 * 3600));
+        const ageClass = hoursOld >= 48 ? 'age-red' : hoursOld >= 24 ? 'age-amber' : '';
+        const ageLabel = hoursOld >= 48 ? '2d+ old' : hoursOld >= 24 ? '1d+ old' : 'Fresh';
+
+        const div = document.createElement('div');
+        div.className = `capture-item ${ageClass}`;
+        div.style.opacity = item.done ? '0.55' : '1';
+
+        const left = document.createElement('div');
+        left.innerHTML = `
+          <div class="capture-title" style="${item.done ? 'text-decoration:line-through;' : ''}">${item.text}</div>
+          <div class="capture-sub">${ageLabel}</div>
+        `;
+
+        const btns = document.createElement('div');
+        btns.style.display = 'flex';
+        btns.style.gap = '4px';
+
+        const doneBtn = document.createElement('button');
+        doneBtn.type = 'button';
+        doneBtn.className = 'ghost small';
+        doneBtn.textContent = item.done ? 'Undo' : '✓';
+        doneBtn.onclick = () => {
+          item.done = !item.done;
+          saveState();
+          renderCaptures();
+        };
+
+        const rmBtn = document.createElement('button');
+        rmBtn.type = 'button';
+        rmBtn.className = 'ghost small';
+        rmBtn.textContent = '×';
+        rmBtn.onclick = () => {
+          state.captures = state.captures.filter(c => c.id !== item.id);
+          saveState();
+          renderCaptures();
+        };
+
+        btns.appendChild(doneBtn);
+        btns.appendChild(rmBtn);
+        div.appendChild(left);
+        div.appendChild(btns);
+        list.appendChild(div);
+      });
+    }
+
+    function syncNotifButton() {
+      const btn = document.getElementById('notifBtn');
+      if (!('Notification' in window)) {
+        btn.style.display = 'none';
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        btn.style.display = 'none';
+      } else {
+        btn.style.display = 'inline-block';
+        btn.textContent = 'Enable Alerts';
+      }
+    }
+
+    document.getElementById('notifBtn').addEventListener('click', async () => {
+      if (!('Notification' in window)) return;
+      await Notification.requestPermission();
+      syncNotifButton();
+    });
+
+    document.getElementById('jumpTodayBtn').addEventListener('click', () => {
+      selectedDayKey = todayKey;
+      renderAll();
+    });
+
+    document.getElementById('addSpaceBtn').addEventListener('click', () => {
+      const inp = document.getElementById('newSpaceInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      if (!state.customSpaces.includes(val)) {
+        state.customSpaces.push(val);
+        saveState();
+      }
+      inp.value = '';
+      renderSpaces();
+    });
+
+    document.getElementById('addSlotForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const start = document.getElementById('slotStart').value;
+      const end = document.getElementById('slotEnd').value;
+      const category = document.getElementById('slotCategory').value;
+      const title = document.getElementById('slotTitle').value.trim();
+      const customSpace = document.getElementById('slotCustomSpace').value.trim();
+      if (!title || !start || !end) return;
+
+      const spaceName = customSpace || (
+        category === 'academics' ? 'Academics' :
+        category === 'ministry' ? 'Ministry' :
+        category === 'break' ? 'Break' :
+        category === 'custom' ? (activeSpace !== 'All' ? activeSpace : 'Custom') : 'Personal'
+      );
+
+      state.slots[selectedDayKey] = state.slots[selectedDayKey] || [];
+      state.slots[selectedDayKey].push({
+        id: 'slot_' + Date.now(),
+        start,
+        end,
+        title,
+        category,
+        spaceName,
+        note: formatDuration(start, end),
+        done: false
+      });
+
+      saveState();
+      document.getElementById('slotTitle').value = '';
+      document.getElementById('slotCustomSpace').value = '';
+      renderDaysStrip();
+      renderTimeline();
+    });
+
+    document.getElementById('captureForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('captureInput');
+      const text = inp.value.trim();
+      if (!text) return;
+      state.captures.unshift({
+        id: 'cap_' + Date.now(),
+        text,
+        createdAt: Date.now(),
+        done: false
+      });
+      inp.value = '';
+      saveState();
+      renderCaptures();
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'life-everything-hub-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('importBtn').addEventListener('click', () => {
+      document.getElementById('importFile').click();
+    });
+
+    document.getElementById('importFile').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && parsed.slots) {
+            state = { ...DEFAULT_STATE, ...parsed };
+            saveState();
+            renderAll();
+          }
+        } catch (_) {}
+      };
+      reader.readAsText(file);
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    function renderAll() {
+      updateClockBanner();
+      renderDaysStrip();
+      renderSpaces();
+      renderTimeline();
+      renderCaptures();
+      syncNotifButton();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
