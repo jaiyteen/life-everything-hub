@@ -205,8 +205,9 @@
 
     .days-grid {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 7px;
+      width: 100%;
     }
 
     .day-box {
@@ -217,6 +218,8 @@
       gap: 2px;
       padding: 11px 6px;
       min-height: 54px;
+      min-width: 0;
+      width: 100%;
       border-radius: 12px;
       border: 1.5px solid var(--border);
       background: var(--surface-2);
@@ -466,7 +469,7 @@
 
     .day-bars {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 6px;
       align-items: end;
       height: 132px;
@@ -626,7 +629,7 @@
       }
       .header-actions {
         display: grid;
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 6px;
       }
       .header-actions button {
@@ -639,6 +642,7 @@
         border-radius: 12px;
       }
       .days-grid {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
         gap: 4px;
       }
       .day-box {
