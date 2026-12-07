@@ -1,0 +1,10 @@
+{
+  "name": "Life & Everything Hub",
+  "short_name": "Life Hub",
+  "description": "Active-day minute rundown, academic timetable, ministry schedule, and personal spaces.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fa",
+  "theme_color": "#2563eb"
+}
