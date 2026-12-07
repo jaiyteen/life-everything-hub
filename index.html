@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#2563eb" />
   <link rel="manifest" href="manifest.json" />
-  <title>Life &amp; Everything Hub — Daily Minute Rundown</title>
+  <title>Life &amp; Everything Hub — Personal OS &amp; Rundown</title>
   <style>
     :root {
       --bg: #f4f6fa;
@@ -29,9 +29,12 @@
       --custom-c: #db2777;
       --custom-bg: #fdf2f8;
 
-      --green: #15803d;
-      --amber: #d97706;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
       --red: #dc2626;
+      --red-bg: #fee2e2;
+      --gray: #94a3b8;
+      --gray-bg: #f1f5f9;
       --radius: 14px;
     }
 
@@ -46,9 +49,9 @@
     }
 
     .app {
-      max-width: 1080px;
+      max-width: 1140px;
       margin: 0 auto;
-      padding: 18px 16px 72px;
+      padding: 18px 16px 80px;
     }
 
     .header {
@@ -98,7 +101,7 @@
       border-color: var(--active-fill);
       font-weight: 600;
       padding: 9px 13px;
-      transition: transform 0.06s ease, opacity 0.15s ease, background 0.15s ease;
+      transition: transform 0.06s ease, opacity 0.15s ease;
     }
 
     button:hover { opacity: 0.94; }
@@ -112,8 +115,36 @@
 
     button.small {
       padding: 6px 10px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       border-radius: 8px;
+    }
+
+    button.btn-done.is-selected {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+
+    button.btn-wontdo.is-selected {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+    }
+
+    .auto-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      padding: 11px 14px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
     }
 
     .card {
@@ -144,14 +175,23 @@
 
     .days-grid {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(7, 1fr);
       gap: 8px;
     }
 
     @media (max-width: 640px) {
       .days-grid {
-        grid-template-columns: repeat(5, 1fr);
-        gap: 6px;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 4px;
+      }
+      .day-box {
+        padding: 9px 4px !important;
+      }
+      .day-box .d-short {
+        font-size: 0.76rem !important;
+      }
+      .day-box .d-sub {
+        font-size: 0.62rem !important;
       }
     }
 
@@ -169,16 +209,8 @@
       text-align: center;
     }
 
-    .day-box .d-short {
-      font-weight: 800;
-      font-size: 0.92rem;
-    }
-
-    .day-box .d-sub {
-      font-size: 0.72rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
+    .day-box .d-short { font-weight: 800; font-size: 0.9rem; }
+    .day-box .d-sub { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
 
     .day-box.is-today-filled {
       background: var(--active-fill);
@@ -187,9 +219,7 @@
       box-shadow: 0 6px 16px rgba(37, 99, 235, 0.24);
     }
 
-    .day-box.is-today-filled .d-sub {
-      color: rgba(255, 255, 255, 0.9);
-    }
+    .day-box.is-today-filled .d-sub { color: rgba(255, 255, 255, 0.92); }
 
     .day-box.is-selected:not(.is-today-filled) {
       background: var(--active-soft);
@@ -233,22 +263,29 @@
       display: flex;
       gap: 6px;
       align-items: center;
+      flex-wrap: wrap;
     }
 
     .new-space-inline input {
       padding: 6px 10px;
       font-size: 0.84rem;
-      width: 150px;
+      width: 170px;
+    }
+
+    .status-toast {
+      font-size: 0.78rem;
+      color: var(--green);
+      font-weight: 600;
     }
 
     .main-grid {
       display: grid;
-      grid-template-columns: 1.55fr 1fr;
+      grid-template-columns: 1.5fr 1fr;
       gap: 14px;
       align-items: start;
     }
 
-    @media (max-width: 860px) {
+    @media (max-width: 900px) {
       .main-grid { grid-template-columns: 1fr; }
     }
 
@@ -256,7 +293,7 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items: baseline;
+      align-items: center;
       gap: 8px;
       margin-bottom: 12px;
     }
@@ -286,7 +323,7 @@
 
     .slot-row {
       display: grid;
-      grid-template-columns: 118px 1fr;
+      grid-template-columns: 124px 1fr;
       gap: 12px;
       align-items: stretch;
       padding: 11px 12px;
@@ -297,10 +334,7 @@
     }
 
     @media (max-width: 520px) {
-      .slot-row {
-        grid-template-columns: 1fr;
-        gap: 6px;
-      }
+      .slot-row { grid-template-columns: 1fr; gap: 6px; }
     }
 
     .slot-row.cat-academics { border-left-color: var(--academics); }
@@ -309,9 +343,8 @@
     .slot-row.cat-break     { border-left-color: var(--break-c); background: #fffdf7; }
     .slot-row.cat-custom    { border-left-color: var(--custom-c); }
 
-    .slot-row.done-slot {
-      opacity: 0.62;
-    }
+    .slot-row.status-done   { background: #f0fdf4; border-color: #bbf7d0; }
+    .slot-row.status-wontdo { background: #fef2f2; border-color: #fecaca; opacity: 0.85; }
 
     .slot-time {
       display: flex;
@@ -320,17 +353,8 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .slot-range {
-      font-weight: 700;
-      font-size: 0.84rem;
-      color: var(--text);
-    }
-
-    .slot-dur {
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
+    .slot-range { font-weight: 700; font-size: 0.84rem; }
+    .slot-dur { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
 
     .slot-body {
       display: flex;
@@ -339,14 +363,9 @@
       gap: 10px;
     }
 
-    .slot-title {
-      font-weight: 700;
-      font-size: 0.94rem;
-    }
-
-    .slot-row.done-slot .slot-title {
-      text-decoration: line-through;
-    }
+    .slot-title { font-weight: 700; font-size: 0.94rem; }
+    .slot-row.status-done .slot-title { text-decoration: line-through; color: #166534; }
+    .slot-row.status-wontdo .slot-title { text-decoration: line-through; color: #991b1b; }
 
     .slot-meta {
       display: flex;
@@ -369,14 +388,22 @@
     .tag.break     { background: var(--break-bg); color: var(--break-c); }
     .tag.custom    { background: var(--custom-bg); color: var(--custom-c); }
 
-    .slot-note {
-      font-size: 0.78rem;
-      color: var(--muted);
+    .state-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
     }
+
+    .state-pill.done   { background: var(--green-bg); color: #166534; }
+    .state-pill.wontdo { background: var(--red-bg); color: #991b1b; }
+    .state-pill.unacc  { background: var(--gray-bg); color: #475569; }
+
+    .slot-note { font-size: 0.78rem; color: var(--muted); }
 
     .slot-actions {
       display: flex;
-      gap: 4px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
@@ -396,31 +423,136 @@
     .add-slot-grid .span-2 { grid-column: span 2; }
     .add-slot-grid .span-all { grid-column: 1 / -1; }
 
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+
+    .stacked-bar {
+      display: flex;
+      height: 22px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--gray-bg);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .bar-seg-green { background: var(--green); transition: width 0.25s ease; }
+    .bar-seg-red   { background: var(--red); transition: width 0.25s ease; }
+    .bar-seg-gray  { background: var(--gray); transition: width 0.25s ease; }
+
+    .day-bars {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      align-items: end;
+      height: 112px;
+      padding: 10px 8px 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+
+    .day-col-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      gap: 4px;
+    }
+
+    .day-col-stack {
+      width: 100%;
+      max-width: 34px;
+      height: 76px;
+      display: flex;
+      flex-direction: column-reverse;
+      background: var(--gray-bg);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .day-col-lbl {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .stats-mini {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .stat-box .s-label { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+    .stat-box .s-val   { font-size: 1rem; font-weight: 800; margin-top: 2px; }
+
+    .log-list {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .log-item {
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .archive-card {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      margin-bottom: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
     .capture-item {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 8px;
-      padding: 9px 10px;
+      padding: 8px 10px;
       border: 1px solid var(--border);
-      border-left: 4px solid var(--green);
       border-radius: 10px;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
       background: var(--surface-2);
-    }
-
-    .capture-item.age-amber { border-left-color: var(--amber); }
-    .capture-item.age-red   { border-left-color: var(--red); background: #fef2f2; }
-
-    .capture-title {
-      font-size: 0.88rem;
-      font-weight: 600;
-    }
-
-    .capture-sub {
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-top: 2px;
     }
 
     .free-banner {
@@ -445,17 +577,22 @@
         <div class="sub" id="liveClockLine">Loading current day &amp; time...</div>
       </div>
       <div class="header-actions">
+        <button type="button" class="small" id="installBtn" style="display:none;">Install App</button>
         <button type="button" class="ghost small" id="jumpTodayBtn">Jump to Today</button>
-        <button type="button" class="ghost small" id="notifBtn">Enable Alerts</button>
-        <button type="button" class="ghost small" id="exportBtn">Export JSON</button>
+        <button type="button" class="ghost small" id="exportBtn">Export All JSON</button>
         <button type="button" class="ghost small" id="importBtn">Import JSON</button>
         <input type="file" id="importFile" class="hidden-file" accept=".json" />
       </div>
     </div>
 
+    <div id="autoResetBanner" class="auto-banner" style="display:none;">
+      <span id="autoResetText"></span>
+      <button type="button" class="small" id="dismissBannerBtn">Got it</button>
+    </div>
+
     <div class="card">
       <div class="day-strip-top">
-        <span class="day-strip-label">Weekday Strip (Mon–Fri) • Active Day Highlighted</span>
+        <span class="day-strip-label">Full Week Strip (Sun–Sat) • Active Day Highlighted</span>
         <span class="badge-chip" id="activeDayIndicator">Active Day</span>
       </div>
       <div class="days-grid" id="daysGrid"></div>
@@ -466,74 +603,139 @@
       <div class="new-space-inline">
         <input type="text" id="newSpaceInput" placeholder="New space (e.g. Health)" />
         <button type="button" class="ghost small" id="addSpaceBtn">+ Space</button>
+        <span class="status-toast" id="spaceStatus"></span>
       </div>
     </div>
 
     <div class="main-grid">
-      <div class="card">
-        <div class="section-head">
-          <h2 id="rundownHeading">Daily Rundown</h2>
-          <span class="sub" id="rundownSummary"></span>
+      <div>
+        <div class="card">
+          <div class="section-head">
+            <h2 id="rundownHeading">Daily Rundown</h2>
+            <span class="sub" id="rundownSummary"></span>
+          </div>
+
+          <div class="legend-row">
+            <span><i class="legend-dot" style="background:var(--green);"></i>✓ Done (Accounted For)</span>
+            <span><i class="legend-dot" style="background:var(--red);"></i>✕ Won't Do</span>
+            <span><i class="legend-dot" style="background:var(--gray);"></i>Unaccounted For</span>
+          </div>
+
+          <div id="freeDayNotice"></div>
+          <div class="timeline" id="timelineContainer"></div>
+
+          <form class="add-slot-grid" id="addSlotForm">
+            <input type="time" id="slotStart" value="06:00" required title="Start time" />
+            <input type="time" id="slotEnd" value="06:30" required title="End time" />
+            <select id="slotCategory"></select>
+            <input type="text" id="slotTitle" class="span-2" placeholder="Activity block (e.g. 6:00–6:30 Spiritual Depth / Math / Skill)" required />
+            <input type="text" id="slotCustomSpace" placeholder="Note / focus (optional)" />
+            <button type="submit" class="span-all">+ Add Time Block to This Day</button>
+          </form>
         </div>
 
-        <div id="freeDayNotice"></div>
-        <div class="timeline" id="timelineContainer"></div>
-
-        <form class="add-slot-grid" id="addSlotForm">
-          <input type="time" id="slotStart" value="07:10" required title="Start time" />
-          <input type="time" id="slotEnd" value="07:20" required title="End time" />
-          <select id="slotCategory">
-            <option value="academics">Academics</option>
-            <option value="ministry">Ministry</option>
-            <option value="personal">Personal</option>
-            <option value="break">Break / Buffer</option>
-            <option value="custom">Custom Space</option>
-          </select>
-          <input type="text" id="slotTitle" class="span-2" placeholder="Activity or break (e.g. 7:10–7:20 Break or MTH 304 Problem Set)" required />
-          <input type="text" id="slotCustomSpace" placeholder="Space / Note (optional)" />
-          <button type="submit" class="span-all">+ Add Time Block to This Day</button>
-        </form>
+        <div class="card">
+          <div class="section-head">
+            <h2>History Log (✓ Done &amp; ✕ Won't Do)</h2>
+            <span class="sub" id="historyCount">0 entries</span>
+          </div>
+          <div class="log-list" id="historyLogList"></div>
+        </div>
       </div>
 
-      <div class="card">
-        <div class="section-head">
-          <h2>Quick Capture &amp; Notes</h2>
-          <span class="sub" id="captureCount">0 open</span>
+      <div>
+        <div class="card">
+          <div class="section-head">
+            <h2>Bird's-Eye Minute Breakdown</h2>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="small" id="generateReviewBtn">Generate</button>
+              <button type="button" class="ghost small" id="archiveResetNowBtn">Archive &amp; Reset Week</button>
+            </div>
+          </div>
+
+          <div class="legend-row">
+            <span><i class="legend-dot" style="background:var(--green);"></i>Accounted For (Green)</span>
+            <span><i class="legend-dot" style="background:var(--red);"></i>Won't Do (Red)</span>
+            <span><i class="legend-dot" style="background:var(--gray);"></i>Unaccounted For (Gray)</span>
+          </div>
+
+          <div class="stacked-bar" id="overallStackedBar">
+            <div class="bar-seg-green" id="segGreen" style="width:0%;"></div>
+            <div class="bar-seg-red" id="segRed" style="width:0%;"></div>
+            <div class="bar-seg-gray" id="segGray" style="width:100%;"></div>
+          </div>
+
+          <div class="stats-mini">
+            <div class="stat-box">
+              <div class="s-label">GREEN • DONE</div>
+              <div class="s-val" id="statGreenMins" style="color:var(--green);">0m</div>
+            </div>
+            <div class="stat-box">
+              <div class="s-label">RED • WON'T DO</div>
+              <div class="s-val" id="statRedMins" style="color:var(--red);">0m</div>
+            </div>
+            <div class="stat-box">
+              <div class="s-label">GRAY • UNACCOUNTED</div>
+              <div class="s-val" id="statGrayMins" style="color:#475569;">0m</div>
+            </div>
+          </div>
+
+          <div class="day-bars" id="dayBarsChart"></div>
+          <div class="sub" id="reviewGeneratedMeta">Click Generate to inspect current minute breakdown (also auto-archives &amp; resets after Saturday 00:00).</div>
         </div>
 
-        <form id="captureForm" style="display:flex; gap:6px; margin-bottom:10px;">
-          <input type="text" id="captureInput" placeholder="Capture task, note, or idea..." style="flex:1;" required />
-          <button type="submit" class="small">+ Save</button>
-        </form>
+        <div class="card">
+          <div class="section-head">
+            <h2>Breakdown History (Past Weeks)</h2>
+            <span class="sub" id="archiveCount">0 weeks</span>
+          </div>
+          <div id="weeklyArchivesList"></div>
+        </div>
 
-        <div id="captureList"></div>
+        <div class="card">
+          <div class="section-head">
+            <h2>Quick Capture &amp; Notes</h2>
+            <span class="sub" id="captureCount">0 open</span>
+          </div>
+          <form id="captureForm" style="display:flex; gap:6px; margin-bottom:10px;">
+            <input type="text" id="captureInput" placeholder="Freestyle note or idea..." style="flex:1;" required />
+            <button type="submit" class="small">+ Save</button>
+          </form>
+          <div id="captureList"></div>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'life_everything_hub_v2';
+    const STORAGE_KEY = 'life_everything_hub_v4';
     const WEEKDAYS = [
+      { idx: 0, key: 'sun', short: 'SUN', full: 'Sunday' },
       { idx: 1, key: 'mon', short: 'MON', full: 'Monday' },
       { idx: 2, key: 'tue', short: 'TUE', full: 'Tuesday' },
       { idx: 3, key: 'wed', short: 'WED', full: 'Wednesday' },
       { idx: 4, key: 'thu', short: 'THU', full: 'Thursday' },
-      { idx: 5, key: 'fri', short: 'FRI', full: 'Friday' }
+      { idx: 5, key: 'fri', short: 'FRI', full: 'Friday' },
+      { idx: 6, key: 'sat', short: 'SAT', full: 'Saturday' }
     ];
 
     function detectTodayKey() {
       const d = new Date().getDay();
-      if (d >= 1 && d <= 5) return WEEKDAYS[d - 1].key;
-      return 'mon';
+      return (WEEKDAYS.find(w => w.idx === d) || WEEKDAYS[1]).key;
     }
 
     function timeToMinutes(hhmm) {
-      const [h, m] = hhmm.split(':').map(Number);
+      const [h, m] = (hhmm || '00:00').split(':').map(Number);
       return (h || 0) * 60 + (m || 0);
     }
 
+    function getSlotMinutes(slot) {
+      const diff = timeToMinutes(slot.end) - timeToMinutes(slot.start);
+      return diff > 0 ? diff : 30;
+    }
+
     function format12h(hhmm) {
-      const [hRaw, mRaw] = hhmm.split(':').map(Number);
+      const [hRaw, mRaw] = (hhmm || '00:00').split(':').map(Number);
       const h = hRaw || 0;
       const m = mRaw || 0;
       const suffix = h >= 12 ? 'PM' : 'AM';
@@ -543,7 +745,7 @@
 
     function formatDuration(startHHMM, endHHMM) {
       const diff = timeToMinutes(endHHMM) - timeToMinutes(startHHMM);
-      if (diff <= 0) return 'Custom';
+      if (diff <= 0) return '30m';
       const hrs = Math.floor(diff / 60);
       const mins = diff % 60;
       if (hrs && mins) return `${hrs}h ${mins}m (${diff}m)`;
@@ -551,59 +753,322 @@
       return `${mins}m`;
     }
 
+    // Returns the Saturday 00:00 timestamp that ended the most recent completed Saturday-to-Friday or Sunday-to-Saturday boundary.
+    // Specifically: whenever current time is at or past Saturday 00:00 of the current calendar week, the Saturday 00:00 mark for this week has passed.
+    function getMostRecentSaturdayMidnight(now = new Date()) {
+      const d = new Date(now);
+      const dayOfWeek = d.getDay(); // 0=Sun ... 6=Sat
+      const satMidnight = new Date(d);
+      satMidnight.setHours(0, 0, 0, 0);
+      satMidnight.setDate(d.getDate() + (6 - dayOfWeek));
+      if (now >= satMidnight) {
+        return satMidnight.getTime();
+      }
+      satMidnight.setDate(satMidnight.getDate() - 7);
+      return satMidnight.getTime();
+    }
+
+    function getCycleIdForDate(now = new Date()) {
+      const satEnd = getMostRecentSaturdayMidnight(now);
+      const cycleStart = new Date(satEnd - 6 * 24 * 3600 * 1000);
+      const cycleEnd = new Date(satEnd);
+      const fmt = (dt) => dt.toISOString().slice(0, 10);
+      return `${fmt(cycleStart)}_to_${fmt(cycleEnd)}`;
+    }
+
     const DEFAULT_STATE = {
+      activeCycleId: getCycleIdForDate(new Date()),
+      lastAutoSatBoundary: 0,
       customSpaces: [],
       slots: {
+        sun: [
+          { id: 'su1', start: '07:00', end: '08:00', title: 'Personal Spiritual Walk & Word Reflection', category: 'ministry', spaceName: 'Ministry', note: 'Protected foundation', status: 'pending' },
+          { id: 'su2', start: '16:00', end: '17:00', title: 'Weekly Preview & Monday Floor Setup', category: 'personal', spaceName: 'Personal', note: 'Version 1 next actions', status: 'pending' }
+        ],
         mon: [
-          { id: 'm1', start: '06:00', end: '07:00', title: 'Morning Devotional, Planning & Reset', category: 'ministry', spaceName: 'Ministry', note: 'Set daily priorities', done: false },
-          { id: 'm2', start: '07:00', end: '07:10', title: 'Prep & Pack Bag', category: 'personal', spaceName: 'Personal', note: '10m transition', done: false },
-          { id: 'm3', start: '07:10', end: '07:20', title: 'Short Break / Stretch & Hydrate', category: 'break', spaceName: 'Personal', note: '10m break', done: false },
-          { id: 'm4', start: '08:00', end: '10:00', title: 'CSC 309 – Artificial Intelligence', category: 'academics', spaceName: 'Academics', note: '300L 1st Sem Lecture', done: false },
-          { id: 'm5', start: '10:00', end: '12:00', title: 'MTH 304 – Complex Analysis I', category: 'academics', spaceName: 'Academics', note: '300L 1st Sem Lecture', done: false },
-          { id: 'm6', start: '18:00', end: '19:30', title: 'Evening Study / Ministry Follow-up', category: 'ministry', spaceName: 'Ministry', note: 'Notes & outreach sync', done: false }
+          { id: 'm1', start: '06:00', end: '07:00', title: 'Morning Devotional, Planning & Reset', category: 'ministry', spaceName: 'Ministry', note: 'Set daily priorities', status: 'pending' },
+          { id: 'm2', start: '07:00', end: '07:10', title: 'Prep & Pack Bag', category: 'personal', spaceName: 'Personal', note: '10m transition', status: 'pending' },
+          { id: 'm3', start: '07:10', end: '07:20', title: 'Short Break / Stretch & Hydrate', category: 'break', spaceName: 'Personal', note: '10m break', status: 'pending' },
+          { id: 'm4', start: '08:00', end: '10:00', title: 'CSC 309 – Artificial Intelligence', category: 'academics', spaceName: 'Academics', note: '300L 1st Sem Lecture', status: 'pending' },
+          { id: 'm5', start: '10:00', end: '12:00', title: 'MTH 304 – Complex Analysis I', category: 'academics', spaceName: 'Academics', note: '300L 1st Sem Lecture', status: 'pending' },
+          { id: 'm6', start: '18:00', end: '19:30', title: 'Evening Study / Ministry Follow-up', category: 'ministry', spaceName: 'Ministry', note: 'Notes & outreach sync', status: 'pending' }
         ],
         tue: [
-          { id: 't1', start: '06:00', end: '07:00', title: 'Morning Routine & Focus Block', category: 'personal', spaceName: 'Personal', note: '60m block', done: false },
-          { id: 't2', start: '07:10', end: '07:20', title: 'Morning Break', category: 'break', spaceName: 'Personal', note: '10m break', done: false },
-          { id: 't3', start: '10:00', end: '12:00', title: 'MTH 307 – Real Analysis II', category: 'academics', spaceName: 'Academics', note: '300L 1st Sem Lecture', done: false },
-          { id: 't4', start: '14:00', end: '15:30', title: 'Real Analysis II Practice & Personal Tasks', category: 'academics', spaceName: 'Academics', note: 'Problem sets & errands', done: false }
+          { id: 't1', start: '06:00', end: '07:00', title: 'Morning Routine & Focus Block', category: 'personal', spaceName: 'Personal', note: '60m block', status: 'pending' },
+          { id: 't2', start: '07:10', end: '07:20', title: 'Morning Break', category: 'break', spaceName: 'Personal', note: '10m break', status: 'pending' },
+          { id: 't3', start: '10:00', end: '12:00', title: 'MTH 307 – Real Analysis II', category: 'academics', spaceName: 'Academics', note: '300L 1st Sem Lecture', status: 'pending' },
+          { id: 't4', start: '14:00', end: '15:30', title: 'Real Analysis II Practice & Personal Tasks', category: 'academics', spaceName: 'Academics', note: 'Problem sets & errands', status: 'pending' }
         ],
         wed: [
-          { id: 'w1', start: '06:00', end: '07:00', title: 'Morning Devotional & Midweek Check-in', category: 'ministry', spaceName: 'Ministry', note: '60m block', done: false },
-          { id: 'w2', start: '07:10', end: '07:20', title: 'Quick Break', category: 'break', spaceName: 'Personal', note: '10m break', done: false },
-          { id: 'w3', start: '08:00', end: '10:00', title: 'MTH 300 – Abstract Algebra I', category: 'academics', spaceName: 'Academics', note: '300L 1st Sem Lecture', done: false },
-          { id: 'w4', start: '10:00', end: '12:00', title: 'MTH 303 – Vector and Tensor Analysis', category: 'academics', spaceName: 'Academics', note: '300L 1st Sem Lecture', done: false },
-          { id: 'w5', start: '17:30', end: '19:00', title: 'Evening Personal & Ministry Prep', category: 'personal', spaceName: 'Personal', note: 'Midweek reset', done: false }
+          { id: 'w1', start: '06:00', end: '07:00', title: 'Morning Devotional & Midweek Check-in', category: 'ministry', spaceName: 'Ministry', note: '60m block', status: 'pending' },
+          { id: 'w2', start: '07:10', end: '07:20', title: 'Quick Break', category: 'break', spaceName: 'Personal', note: '10m break', status: 'pending' },
+          { id: 'w3', start: '08:00', end: '10:00', title: 'MTH 300 – Abstract Algebra I', category: 'academics', spaceName: 'Academics', note: '300L 1st Sem Lecture', status: 'pending' },
+          { id: 'w4', start: '10:00', end: '12:00', title: 'MTH 303 – Vector and Tensor Analysis', category: 'academics', spaceName: 'Academics', note: '300L 1st Sem Lecture', status: 'pending' },
+          { id: 'w5', start: '17:30', end: '19:00', title: 'Evening Personal & Ministry Prep', category: 'personal', spaceName: 'Personal', note: 'Midweek reset', status: 'pending' }
         ],
         thu: [
-          { id: 'th1', start: '06:30', end: '07:30', title: 'Morning Routine & Spiritual Reset', category: 'ministry', spaceName: 'Ministry', note: 'Free Day morning block', done: false },
-          { id: 'th2', start: '09:00', end: '11:00', title: 'FREE DAY — Deep Work / Catch-Up / Projects', category: 'personal', spaceName: 'Personal', note: 'No scheduled 300L lectures', done: false },
-          { id: 'th3', start: '11:00', end: '11:15', title: '15-Minute Break', category: 'break', spaceName: 'Personal', note: '15m break', done: false }
+          { id: 'th1', start: '06:30', end: '07:30', title: 'Morning Routine & Spiritual Reset', category: 'ministry', spaceName: 'Ministry', note: 'Free Day morning block', status: 'pending' },
+          { id: 'th2', start: '09:00', end: '11:00', title: 'FREE DAY — Deep Work / Catch-Up / Projects', category: 'personal', spaceName: 'Personal', note: 'No scheduled 300L lectures', status: 'pending' },
+          { id: 'th3', start: '11:00', end: '11:15', title: '15-Minute Break', category: 'break', spaceName: 'Personal', note: '15m break', status: 'pending' }
         ],
         fri: [
-          { id: 'f1', start: '06:30', end: '07:30', title: 'Morning Prep & Weekly Wrap-Up', category: 'personal', spaceName: 'Personal', note: '60m block', done: false },
-          { id: 'f2', start: '10:00', end: '12:00', title: 'MTH 301 – Metric Space Topology', category: 'academics', spaceName: 'Academics', note: '300L 1st Sem Lecture', done: false },
-          { id: 'f3', start: '15:00', end: '16:30', title: 'Ministry & Life Admin Review', category: 'ministry', spaceName: 'Ministry', note: 'End-of-week notes', done: false }
+          { id: 'f1', start: '06:30', end: '07:30', title: 'Morning Prep & Weekly Wrap-Up', category: 'personal', spaceName: 'Personal', note: '60m block', status: 'pending' },
+          { id: 'f2', start: '10:00', end: '12:00', title: 'MTH 301 – Metric Space Topology', category: 'academics', spaceName: 'Academics', note: '300L 1st Sem Lecture', status: 'pending' },
+          { id: 'f3', start: '15:00', end: '16:30', title: 'Ministry & Life Admin Review', category: 'ministry', spaceName: 'Ministry', note: 'End-of-week notes', status: 'pending' }
+        ],
+        sat: [
+          { id: 'sa1', start: '08:00', end: '08:45', title: 'Weekly Review: 5 Areas & Version 1 Output', category: 'personal', spaceName: 'Personal', note: '30m+ review & reset', status: 'pending' },
+          { id: 'sa2', start: '10:00', end: '11:30', title: 'Skills / Creative Output & Catch-Up', category: 'personal', spaceName: 'Personal', note: 'Hands-on execution', status: 'pending' }
         ]
       },
+      history: [],
+      weeklyArchives: [],
       captures: [
         { id: 'c1', text: 'Review CSC 309 & MTH 304 lecture notes', createdAt: Date.now() - 3600 * 1000 * 5, done: false },
         { id: 'c2', text: 'Follow up on ministry & personal action items', createdAt: Date.now() - 3600 * 1000 * 30, done: false }
       ]
     };
 
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || DEFAULT_STATE;
+    function normalizeSlot(slot) {
+      let status = slot.status;
+      if (!status) {
+        status = slot.done ? 'done' : 'pending';
+      }
+      return { ...slot, status };
+    }
+
+    function loadSavedState() {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem('life_everything_hub_v3') || 'null');
+      if (!raw || !raw.slots) return DEFAULT_STATE;
+      const mergedSlots = {};
+      WEEKDAYS.forEach(w => {
+        mergedSlots[w.key] = (raw.slots[w.key] || DEFAULT_STATE.slots[w.key] || []).map(normalizeSlot);
+      });
+      return {
+        ...DEFAULT_STATE,
+        ...raw,
+        customSpaces: Array.isArray(raw.customSpaces) ? raw.customSpaces : [],
+        slots: mergedSlots,
+        history: Array.isArray(raw.history) ? raw.history : [],
+        weeklyArchives: Array.isArray(raw.weeklyArchives) ? raw.weeklyArchives : [],
+        captures: Array.isArray(raw.captures) ? raw.captures : DEFAULT_STATE.captures
+      };
+    }
+
+    let state = loadSavedState();
     const todayKey = detectTodayKey();
     let selectedDayKey = todayKey;
     let activeSpace = 'All';
+    let deferredInstallPrompt = null;
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
+    function computeBreakdown(slotsMap = state.slots) {
+      let greenMins = 0, redMins = 0, grayMins = 0;
+      let greenCount = 0, redCount = 0, grayCount = 0;
+      const perDay = {};
+
+      WEEKDAYS.forEach(d => {
+        let dGreen = 0, dRed = 0, dGray = 0;
+        (slotsMap[d.key] || []).forEach(slot => {
+          const mins = getSlotMinutes(slot);
+          if (slot.status === 'done') {
+            greenMins += mins;
+            greenCount += 1;
+            dGreen += mins;
+          } else if (slot.status === 'wontdo') {
+            redMins += mins;
+            redCount += 1;
+            dRed += mins;
+          } else {
+            grayMins += mins;
+            grayCount += 1;
+            dGray += mins;
+          }
+        });
+        perDay[d.key] = { greenMins: dGreen, redMins: dRed, grayMins: dGray, total: dGreen + dRed + dGray };
+      });
+
+      const totalMins = greenMins + redMins + grayMins;
+      return { greenMins, redMins, grayMins, greenCount, redCount, grayCount, totalMins, perDay };
+    }
+
+    function buildWeekSnapshot(reason = 'Manual Snapshot') {
+      const breakdown = computeBreakdown(state.slots);
+      const now = new Date();
+      return {
+        id: 'wk_' + Date.now(),
+        createdAt: now.toISOString(),
+        label: `Week ending ${now.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}`,
+        reason,
+        breakdown,
+        historyEntries: state.history.slice(0, 120)
+      };
+    }
+
+    function archiveAndResetWeek(reason = 'Saturday 00:00 Auto-Review & Reset') {
+      const snapshot = buildWeekSnapshot(reason);
+      state.weeklyArchives.unshift(snapshot);
+
+      WEEKDAYS.forEach(d => {
+        state.slots[d.key] = (state.slots[d.key] || []).map(s => ({ ...s, status: 'pending', done: false }));
+      });
+
+      state.activeCycleId = getCycleIdForDate(new Date());
+      state.lastAutoSatBoundary = getMostRecentSaturdayMidnight(new Date());
+      saveState();
+      return snapshot;
+    }
+
+    function checkSaturdayMidnightAutoCycle() {
+      const now = new Date();
+      const latestSatBoundary = getMostRecentSaturdayMidnight(now);
+      const currentCycle = getCycleIdForDate(now);
+
+      if (!state.lastAutoSatBoundary) {
+        state.lastAutoSatBoundary = latestSatBoundary;
+        state.activeCycleId = currentCycle;
+        saveState();
+        return null;
+      }
+
+      if (latestSatBoundary > state.lastAutoSatBoundary || state.activeCycleId !== currentCycle) {
+        const snap = archiveAndResetWeek('Passed Saturday 00:00 — Auto-archived & reset for new cycle');
+        const banner = document.getElementById('autoResetBanner');
+        document.getElementById('autoResetText').textContent =
+          `Passed Saturday 00:00: Archived "${snap.label}" (${snap.breakdown.greenMins}m Green, ${snap.breakdown.redMins}m Red, ${snap.breakdown.grayMins}m Gray) into Breakdown History and reset blocks for the new cycle.`;
+        banner.style.display = 'flex';
+        return snap;
+      }
+      return null;
+    }
+
+    function renderBreakdownVisuals(labelSuffix = '') {
+      const b = computeBreakdown(state.slots);
+      const total = b.totalMins || 1;
+      const gPct = (b.greenMins / total) * 100;
+      const rPct = (b.redMins / total) * 100;
+      const aPct = Math.max(0, 100 - gPct - rPct);
+
+      document.getElementById('segGreen').style.width = `${gPct}%`;
+      document.getElementById('segRed').style.width = `${rPct}%`;
+      document.getElementById('segGray').style.width = `${aPct}%`;
+
+      document.getElementById('statGreenMins').textContent = `${b.greenMins}m (${b.greenCount})`;
+      document.getElementById('statRedMins').textContent = `${b.redMins}m (${b.redCount})`;
+      document.getElementById('statGrayMins').textContent = `${b.grayMins}m (${b.grayCount})`;
+
+      const chart = document.getElementById('dayBarsChart');
+      chart.innerHTML = '';
+      const maxDay = Math.max(60, ...WEEKDAYS.map(d => b.perDay[d.key].total));
+
+      WEEKDAYS.forEach(d => {
+        const info = b.perDay[d.key];
+        const scale = (info.total / maxDay) * 76;
+        const gH = info.total ? (info.greenMins / info.total) * scale : 0;
+        const rH = info.total ? (info.redMins / info.total) * scale : 0;
+        const aH = info.total ? (info.grayMins / info.total) * scale : 0;
+
+        const col = document.createElement('div');
+        col.className = 'day-col-wrap';
+        col.innerHTML = `
+          <div class="day-col-stack" title="${d.full}: ${info.greenMins}m Done, ${info.redMins}m Won't Do, ${info.grayMins}m Unaccounted">
+            <div style="height:${gH}px; background:var(--green);"></div>
+            <div style="height:${rH}px; background:var(--red);"></div>
+            <div style="height:${aH}px; background:var(--gray);"></div>
+          </div>
+          <span class="day-col-lbl">${d.short}</span>
+        `;
+        chart.appendChild(col);
+      });
+
+      const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('reviewGeneratedMeta').textContent =
+        `Last generated at ${nowStr}${labelSuffix} • Total scheduled: ${b.totalMins}m`;
+    }
+
+    function downloadJsonFile(filename, payload) {
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderWeeklyArchives() {
+      const wrap = document.getElementById('weeklyArchivesList');
+      document.getElementById('archiveCount').textContent = `${state.weeklyArchives.length} week${state.weeklyArchives.length === 1 ? '' : 's'}`;
+      wrap.innerHTML = '';
+
+      if (!state.weeklyArchives.length) {
+        wrap.innerHTML = '<p class="sub">No archived weeks yet. Past weeks are saved here automatically after Saturday 00:00 (or when you click Archive &amp; Reset Week).</p>';
+        return;
+      }
+
+      state.weeklyArchives.forEach((wk, idx) => {
+        const row = document.createElement('div');
+        row.className = 'archive-card';
+        const bd = wk.breakdown || { greenMins: 0, redMins: 0, grayMins: 0 };
+
+        const info = document.createElement('div');
+        info.innerHTML = `
+          <div style="font-weight:700; font-size:0.88rem;">${wk.label || `Archived Week #${idx + 1}`}</div>
+          <div class="sub" style="margin-top:2px;">
+            <span style="color:var(--green); font-weight:700;">Green: ${bd.greenMins}m</span> •
+            <span style="color:var(--red); font-weight:700;">Red: ${bd.redMins}m</span> •
+            <span style="color:#475569; font-weight:700;">Gray: ${bd.grayMins}m</span>
+          </div>
+        `;
+
+        const dlBtn = document.createElement('button');
+        dlBtn.type = 'button';
+        dlBtn.className = 'ghost small';
+        dlBtn.textContent = 'Download JSON';
+        dlBtn.onclick = () => {
+          downloadJsonFile(`week-breakdown-${wk.id}.json`, wk);
+        };
+
+        row.appendChild(info);
+        row.appendChild(dlBtn);
+        wrap.appendChild(row);
+      });
+    }
+
+    function renderHistoryLog() {
+      const list = document.getElementById('historyLogList');
+      document.getElementById('historyCount').textContent = `${state.history.length} entries`;
+      list.innerHTML = '';
+
+      if (!state.history.length) {
+        list.innerHTML = '<p class="sub">Tick ✓ (Done) or ✕ (Won\'t Do) on any time block to log it to history.</p>';
+        return;
+      }
+
+      state.history.slice(0, 60).forEach(entry => {
+        const div = document.createElement('div');
+        div.className = 'log-item';
+        const isDone = entry.outcome === 'done';
+        const badgeClass = isDone ? 'done' : 'wontdo';
+        const badgeText = isDone ? `✓ DONE (${entry.minutes}m)` : `✕ WON'T DO (${entry.minutes}m)`;
+
+        div.innerHTML = `
+          <div>
+            <strong>${entry.title}</strong>
+            <div class="sub">${entry.dayLabel} • ${entry.timeLabel} • ${entry.spaceName}</div>
+          </div>
+          <span class="state-pill ${badgeClass}">${badgeText}</span>
+        `;
+        list.appendChild(div);
+      });
+    }
+
     function updateClockBanner() {
       const now = new Date();
-      const todayObj = WEEKDAYS.find(w => w.key === todayKey) || WEEKDAYS[0];
+      const todayObj = WEEKDAYS.find(w => w.key === todayKey) || WEEKDAYS[1];
       const formattedTime = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       const formattedDate = now.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
       document.getElementById('liveClockLine').textContent =
@@ -633,9 +1098,26 @@
         grid.appendChild(btn);
       });
 
-      const activeObj = WEEKDAYS.find(w => w.key === selectedDayKey) || WEEKDAYS[0];
+      const activeObj = WEEKDAYS.find(w => w.key === selectedDayKey) || WEEKDAYS[1];
+      const todayObj = WEEKDAYS.find(w => w.key === todayKey) || WEEKDAYS[1];
       document.getElementById('activeDayIndicator').textContent =
-        selectedDayKey === todayKey ? `Showing Today: ${activeObj.full}` : `Viewing ${activeObj.full} (Today: ${WEEKDAYS.find(w => w.key === todayKey)?.full})`;
+        selectedDayKey === todayKey ? `Showing Today: ${activeObj.full}` : `Viewing ${activeObj.full} (Today: ${todayObj.full})`;
+    }
+
+    function renderCategorySelect() {
+      const sel = document.getElementById('slotCategory');
+      const prevVal = sel.value;
+      const options = [
+        { value: 'academics', label: 'Academics' },
+        { value: 'ministry', label: 'Ministry' },
+        { value: 'personal', label: 'Personal' },
+        { value: 'break', label: 'Break / Buffer' },
+        ...state.customSpaces.map(sp => ({ value: `custom:${sp}`, label: `Space: ${sp}` }))
+      ];
+      sel.innerHTML = options.map(o => `<option value="${o.value}">${o.label}</option>`).join('');
+      if ([...sel.options].some(o => o.value === prevVal)) {
+        sel.value = prevVal;
+      }
     }
 
     function renderSpaces() {
@@ -655,6 +1137,8 @@
         };
         pills.appendChild(btn);
       });
+
+      renderCategorySelect();
     }
 
     function matchesSpace(slot) {
@@ -663,11 +1147,33 @@
       if (activeSpace === 'Ministry') return slot.category === 'ministry';
       if (activeSpace === 'Personal') return slot.category === 'personal';
       if (activeSpace === 'Breaks') return slot.category === 'break';
-      return (slot.spaceName || '').toLowerCase() === activeSpace.toLowerCase() || slot.category === 'custom';
+      return (slot.spaceName || '').toLowerCase() === activeSpace.toLowerCase();
+    }
+
+    function recordSlotOutcome(slot, outcome) {
+      const dayObj = WEEKDAYS.find(w => w.key === selectedDayKey) || WEEKDAYS[1];
+      slot.status = outcome;
+      slot.done = outcome === 'done';
+
+      state.history.unshift({
+        id: 'hist_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        timestamp: new Date().toISOString(),
+        dayKey: selectedDayKey,
+        dayLabel: dayObj.full,
+        timeLabel: `${format12h(slot.start)} – ${format12h(slot.end)}`,
+        minutes: getSlotMinutes(slot),
+        title: slot.title,
+        spaceName: slot.spaceName || slot.category || 'General',
+        outcome
+      });
+
+      saveState();
+      renderTimeline();
+      renderHistoryLog();
     }
 
     function renderTimeline() {
-      const dayObj = WEEKDAYS.find(w => w.key === selectedDayKey) || WEEKDAYS[0];
+      const dayObj = WEEKDAYS.find(w => w.key === selectedDayKey) || WEEKDAYS[1];
       const freeNotice = document.getElementById('freeDayNotice');
       freeNotice.innerHTML = selectedDayKey === 'thu'
         ? '<div class="free-banner">Thursday — FREE DAY from scheduled 300L lectures. Use your minute blocks below for study, ministry, or personal tasks.</div>'
@@ -680,7 +1186,7 @@
 
       document.getElementById('rundownHeading').textContent = `${dayObj.full} Rundown`;
       document.getElementById('rundownSummary').textContent =
-        `${filtered.length} time block${filtered.length === 1 ? '' : 's'} • Hour & minute view`;
+        `${filtered.length} block${filtered.length === 1 ? '' : 's'} • Minute view`;
 
       const container = document.getElementById('timelineContainer');
       container.innerHTML = '';
@@ -692,7 +1198,9 @@
 
       filtered.forEach((slot) => {
         const row = document.createElement('div');
-        row.className = `slot-row cat-${slot.category || 'personal'}` + (slot.done ? ' done-slot' : '');
+        row.className = `slot-row cat-${slot.category || 'personal'}`;
+        if (slot.status === 'done') row.classList.add('status-done');
+        if (slot.status === 'wontdo') row.classList.add('status-wontdo');
 
         const timeCol = document.createElement('div');
         timeCol.className = 'slot-time';
@@ -704,11 +1212,18 @@
         const bodyCol = document.createElement('div');
         bodyCol.className = 'slot-body';
 
+        const stateBadge = slot.status === 'done'
+          ? '<span class="state-pill done">✓ Done</span>'
+          : slot.status === 'wontdo'
+            ? '<span class="state-pill wontdo">✕ Won\'t Do</span>'
+            : '<span class="state-pill unacc">Unaccounted</span>';
+
         const left = document.createElement('div');
         left.innerHTML = `
           <div class="slot-title">${slot.title}</div>
           <div class="slot-meta">
             <span class="tag ${slot.category || 'personal'}">${slot.spaceName || slot.category || 'General'}</span>
+            ${stateBadge}
             ${slot.note ? `<span class="slot-note">${slot.note}</span>` : ''}
           </div>
         `;
@@ -716,31 +1231,22 @@
         const actions = document.createElement('div');
         actions.className = 'slot-actions';
 
-        const toggleBtn = document.createElement('button');
-        toggleBtn.type = 'button';
-        toggleBtn.className = 'ghost small';
-        toggleBtn.textContent = slot.done ? 'Undo' : '✓';
-        toggleBtn.title = 'Toggle complete';
-        toggleBtn.onclick = () => {
-          slot.done = !slot.done;
-          saveState();
-          renderTimeline();
-        };
+        const doneBtn = document.createElement('button');
+        doneBtn.type = 'button';
+        doneBtn.className = 'ghost small btn-done' + (slot.status === 'done' ? ' is-selected' : '');
+        doneBtn.textContent = '✓';
+        doneBtn.title = 'Mark Done & log to History';
+        doneBtn.onclick = () => recordSlotOutcome(slot, 'done');
 
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'ghost small';
-        delBtn.textContent = '×';
-        delBtn.title = 'Delete block';
-        delBtn.onclick = () => {
-          state.slots[selectedDayKey] = (state.slots[selectedDayKey] || []).filter(s => s.id !== slot.id);
-          saveState();
-          renderDaysStrip();
-          renderTimeline();
-        };
+        const wontDoBtn = document.createElement('button');
+        wontDoBtn.type = 'button';
+        wontDoBtn.className = 'ghost small btn-wontdo' + (slot.status === 'wontdo' ? ' is-selected' : '');
+        wontDoBtn.textContent = '✕';
+        wontDoBtn.title = 'Mark Won\'t Do & log to History';
+        wontDoBtn.onclick = () => recordSlotOutcome(slot, 'wontdo');
 
-        actions.appendChild(toggleBtn);
-        actions.appendChild(delBtn);
+        actions.appendChild(doneBtn);
+        actions.appendChild(wontDoBtn);
 
         bodyCol.appendChild(left);
         bodyCol.appendChild(actions);
@@ -762,21 +1268,13 @@
         return;
       }
 
-      const now = Date.now();
       state.captures.forEach((item) => {
-        const hoursOld = Math.max(0, (now - (item.createdAt || now)) / (1000 * 3600));
-        const ageClass = hoursOld >= 48 ? 'age-red' : hoursOld >= 24 ? 'age-amber' : '';
-        const ageLabel = hoursOld >= 48 ? '2d+ old' : hoursOld >= 24 ? '1d+ old' : 'Fresh';
-
         const div = document.createElement('div');
-        div.className = `capture-item ${ageClass}`;
+        div.className = 'capture-item';
         div.style.opacity = item.done ? '0.55' : '1';
 
         const left = document.createElement('div');
-        left.innerHTML = `
-          <div class="capture-title" style="${item.done ? 'text-decoration:line-through;' : ''}">${item.text}</div>
-          <div class="capture-sub">${ageLabel}</div>
-        `;
+        left.innerHTML = `<div style="font-size:0.86rem; font-weight:600; ${item.done ? 'text-decoration:line-through;' : ''}">${item.text}</div>`;
 
         const btns = document.createElement('div');
         btns.style.display = 'flex';
@@ -810,24 +1308,29 @@
       });
     }
 
-    function syncNotifButton() {
-      const btn = document.getElementById('notifBtn');
-      if (!('Notification' in window)) {
-        btn.style.display = 'none';
-        return;
-      }
-      if (Notification.permission === 'granted') {
-        btn.style.display = 'none';
-      } else {
-        btn.style.display = 'inline-block';
-        btn.textContent = 'Enable Alerts';
-      }
+    function showSpaceFeedback(msg) {
+      const el = document.getElementById('spaceStatus');
+      el.textContent = msg;
+      clearTimeout(showSpaceFeedback._t);
+      showSpaceFeedback._t = setTimeout(() => { el.textContent = ''; }, 2400);
     }
 
-    document.getElementById('notifBtn').addEventListener('click', async () => {
-      if (!('Notification' in window)) return;
-      await Notification.requestPermission();
-      syncNotifButton();
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById('installBtn').style.display = 'inline-block';
+    });
+
+    document.getElementById('installBtn').addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById('installBtn').style.display = 'none';
+    });
+
+    document.getElementById('dismissBannerBtn').addEventListener('click', () => {
+      document.getElementById('autoResetBanner').style.display = 'none';
     });
 
     document.getElementById('jumpTodayBtn').addEventListener('click', () => {
@@ -835,33 +1338,69 @@
       renderAll();
     });
 
-    document.getElementById('addSpaceBtn').addEventListener('click', () => {
+    document.getElementById('generateReviewBtn').addEventListener('click', () => {
+      renderBreakdownVisuals(' (Generated)');
+    });
+
+    document.getElementById('archiveResetNowBtn').addEventListener('click', () => {
+      archiveAndResetWeek('Manual Archive & Reset');
+      renderAll();
+      renderBreakdownVisuals(' (Archived & Reset)');
+    });
+
+    function handleAddSpace() {
       const inp = document.getElementById('newSpaceInput');
       const val = inp.value.trim();
-      if (!val) return;
-      if (!state.customSpaces.includes(val)) {
+      if (!val) {
+        inp.focus();
+        showSpaceFeedback('Type a space name first');
+        return;
+      }
+      const exists = state.customSpaces.some(s => s.toLowerCase() === val.toLowerCase());
+      if (!exists) {
         state.customSpaces.push(val);
         saveState();
+        showSpaceFeedback(`Added "${val}"`);
+      } else {
+        showSpaceFeedback(`"${val}" already exists`);
       }
+      activeSpace = val;
       inp.value = '';
       renderSpaces();
+      renderTimeline();
+    }
+
+    document.getElementById('addSpaceBtn').addEventListener('click', handleAddSpace);
+    document.getElementById('newSpaceInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleAddSpace();
+      }
     });
 
     document.getElementById('addSlotForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const start = document.getElementById('slotStart').value;
       const end = document.getElementById('slotEnd').value;
-      const category = document.getElementById('slotCategory').value;
+      const rawCat = document.getElementById('slotCategory').value;
       const title = document.getElementById('slotTitle').value.trim();
-      const customSpace = document.getElementById('slotCustomSpace').value.trim();
+      const noteInput = document.getElementById('slotCustomSpace').value.trim();
       if (!title || !start || !end) return;
 
-      const spaceName = customSpace || (
-        category === 'academics' ? 'Academics' :
-        category === 'ministry' ? 'Ministry' :
-        category === 'break' ? 'Break' :
-        category === 'custom' ? (activeSpace !== 'All' ? activeSpace : 'Custom') : 'Personal'
-      );
+      let category = rawCat;
+      let spaceName = '';
+      if (rawCat.startsWith('custom:')) {
+        category = 'custom';
+        spaceName = rawCat.slice('custom:'.length);
+      } else if (rawCat === 'academics') {
+        spaceName = 'Academics';
+      } else if (rawCat === 'ministry') {
+        spaceName = 'Ministry';
+      } else if (rawCat === 'break') {
+        spaceName = 'Break';
+      } else {
+        spaceName = 'Personal';
+      }
 
       state.slots[selectedDayKey] = state.slots[selectedDayKey] || [];
       state.slots[selectedDayKey].push({
@@ -871,8 +1410,8 @@
         title,
         category,
         spaceName,
-        note: formatDuration(start, end),
-        done: false
+        note: noteInput || formatDuration(start, end),
+        status: 'pending'
       });
 
       saveState();
@@ -880,6 +1419,7 @@
       document.getElementById('slotCustomSpace').value = '';
       renderDaysStrip();
       renderTimeline();
+      renderBreakdownVisuals();
     });
 
     document.getElementById('captureForm').addEventListener('submit', (e) => {
@@ -899,13 +1439,7 @@
     });
 
     document.getElementById('exportBtn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'life-everything-hub-backup.json';
-      a.click();
-      URL.revokeObjectURL(url);
+      downloadJsonFile('life-everything-hub-full-backup.json', state);
     });
 
     document.getElementById('importBtn').addEventListener('click', () => {
@@ -923,6 +1457,7 @@
             state = { ...DEFAULT_STATE, ...parsed };
             saveState();
             renderAll();
+            renderBreakdownVisuals(' (Imported)');
           }
         } catch (_) {}
       };
@@ -940,11 +1475,14 @@
       renderDaysStrip();
       renderSpaces();
       renderTimeline();
+      renderHistoryLog();
+      renderWeeklyArchives();
       renderCaptures();
-      syncNotifButton();
     }
 
+    checkSaturdayMidnightAutoCycle();
     renderAll();
+    renderBreakdownVisuals();
   </script>
 </body>
 </html>
