@@ -22,6 +22,7 @@ button.dng{color:#d92d20}
 .sec-tabs button{flex:1;font-weight:600;padding:7px 8px}
 .sec-tabs button.on{background:var(--ac);border-color:var(--ac);color:#fff}
 .panel{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:10px;margin-bottom:10px}
+.panel-hd{font-weight:700;font-size:14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;font-size:12px;border:1px solid var(--ln2);background:var(--sf);cursor:pointer}
 .chip i{width:9px;height:9px;border-radius:50%;background:hsl(var(--h) var(--s,70%) 50%)}
@@ -96,7 +97,6 @@ textarea{width:100%;height:260px;font:12px/1.4 ui-monospace,Menlo,monospace;back
 .blk.missed{background-image:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--rdv) 30%,transparent) 6px 9px);box-shadow:inset 0 0 0 1.5px var(--rdv)}
 .seg{display:flex;gap:6px}.seg button{flex:1}
 #bd .btns{flex-wrap:nowrap}
-details.panel>summary{cursor:pointer;list-style:none}details.panel>summary::-webkit-details-marker{display:none}
 .wk h4{margin:14px 0 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
 .wk-top{margin:8px 0 2px;font-size:14px}
 .wr{padding:4px 0}.wr .t{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;margin-bottom:3px}.wr small{color:var(--mu);font-size:11.5px;text-align:right}
@@ -106,11 +106,29 @@ details.panel>summary{cursor:pointer;list-style:none}details.panel>summary::-web
 .fc{padding:6px 0;border-radius:6px;background:var(--ln);color:var(--mu)}
 .fc.ok{background:color-mix(in srgb,#2fa36b 22%,transparent);color:#2fa36b;font-weight:700}
 .fc.ms{background:color-mix(in srgb,var(--rdv) 16%,transparent);color:var(--rdv);font-weight:700}
+
+/* Vertical top-to-bottom mobile day timeline */
+.vgrid{display:flex;flex-direction:column}
+.vrow{display:flex;min-height:44px;border-bottom:1px solid var(--ln);position:relative}
+.vrow.hr-mark{border-top:1px solid var(--ln2)}
+.vrow.now-row{background:color-mix(in srgb,var(--ac) 7%,transparent)}
+.vtime{flex:0 0 68px;padding:6px 8px;font-size:11px;font-weight:600;color:var(--mu);border-right:1px solid var(--ln2);background:var(--sf);position:sticky;left:0;z-index:2;text-align:right}
+.vslots{flex:1;padding:4px 6px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.vblk{position:relative;border-radius:8px;padding:6px 8px;font-size:12px;line-height:1.3;cursor:pointer;background:hsl(var(--h) var(--s,75%) var(--bgL));color:hsl(var(--h) 45% var(--fgL));border-left:4px solid hsl(var(--h) 65% 50%);transition:opacity .15s}
+.vblk.k{background:#1c1f26;color:#f3f4f6;border-left-color:#9aa3b5;box-shadow:inset 0 0 0 1px #3a4152}
+.vblk.sel{outline:2px solid var(--ac)}
+.vblk.done{opacity:.65}.vblk.dim{opacity:.18}
+.vblk.missed{background-image:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--rdv) 30%,transparent) 6px 9px);box-shadow:inset 0 0 0 1.5px var(--rdv)}
+.vblk b{display:block;font-weight:600}
+.vblk small{display:block;opacity:.85;font-size:11px;margin-top:2px}
+.vzone{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);padding:1px 4px}
+
 @media(max-width:640px){
  .sec-tabs{display:flex}
  .days{grid-template-columns:1fr;margin-top:8px}
  .dchip{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;text-align:left}
  .dots{margin-top:0}
+ .gw{max-height:66vh;overflow-y:auto;overflow-x:auto}
  body[data-sec="schedule"] .sec-core,
  body[data-sec="schedule"] .sec-wk{display:none}
  body[data-sec="core"] .sec-sched,
@@ -137,19 +155,26 @@ details.panel>summary{cursor:pointer;list-style:none}details.panel>summary::-web
  <button type="button" data-sec="week">Week Summary</button>
 </div>
 
-<details class="panel tp sec-sched" open><summary><b>Filters &amp; daily floors</b> <small class="sub">· tap a colour to highlight it</small></summary>
+<div class="panel tp sec-sched">
+ <div class="panel-hd">Filters &amp; daily floors <small class="sub">· tap a colour to highlight it</small></div>
  <div class="chips" id="legend" style="margin-top:8px"></div>
  <div class="days" id="dstat"></div>
-</details>
+</div>
 
-<details class="panel tp sec-core" open><summary><b>Core development areas</b> <small class="sub">· 30 minutes a day is the floor, not the ceiling</small><span id="qtarget" hidden></span></summary><div class="cards" id="cards" style="margin-top:8px"></div></details>
+<div class="panel tp sec-core">
+ <div class="panel-hd">Core development areas <small class="sub">· 30 minutes a day is the floor, not the ceiling</small><span id="qtarget" hidden></span></div>
+ <div class="cards" id="cards" style="margin-top:8px"></div>
+</div>
 
 <div class="sec-sched">
  <div class="gw"><div class="hg" id="grid"></div></div><div id="info"><small>Hover or tap any block for details, status (done / missed) and what to avoid.</small></div>
  <div id="lg" class="panel lg"></div>
 </div>
 
-<details class="panel wk sec-wk" open><summary><b>End-of-week summary</b></summary><div id="wkb"></div></details>
+<div class="panel wk sec-wk">
+ <div class="panel-hd">End-of-week summary</div>
+ <div id="wkb"></div>
+</div>
 </div>
 
 <dialog id="dlg">
@@ -189,13 +214,15 @@ const CATS={ministry:["Ministry & Prayer",145,55],class:["Classes",220,10,1],chu
 const CORE=["spiritual","academic","leader","skills","finance"];
 const TAGS=["anchor","floor","buffer"];
 const FT={spiritual:"Spiritual Depth: fellowship, Bible study, meditation & prayer (30+ min, protected)",academic:"Academic: active math/CS problem-solving",leader:"Leadership: mentoring, check-ins, CIDS & application",skills:"Skills & Tech: Version 1 output (AI, design, video, Jaiy.writes / Perspective)",finance:"Financial Growth: Wealth Plan, finance study, sales, repair execution"};
-let blocks=[],fCat=null,fDay="3",full=false,edId=null,rst=false,fit=true,selId=null,CW=40,rz,mobSec="schedule";
+let blocks=[],fCat=null,fDay="3",full=false,edId=null,rst=false,fit=true,selId=null,CW=40,rz,mobSec="schedule",didAutoScroll=false;
 const uid=()=>Math.random().toString(36).slice(2,9);
 const tm=s=>{const[a,b]=s.split(":");return +a*60+ +b};
 const fmt=m=>{const h=Math.floor(m/60)%24,mm=m%60;return((h%12)||12)+":"+String(mm).padStart(2,"0")+" "+(h<12?"AM":"PM")};
 const hrs=m=>(+(m/60).toFixed(1))+"h";
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const todayIdx=()=>new Date(new Date().toLocaleString("en-US",{timeZone:"Africa/Lagos"})).getDay();
+function lagosNow(){return new Date(new Date().toLocaleString("en-US",{timeZone:"Africa/Lagos"}))}
+const todayIdx=()=>lagosNow().getDay();
+const nowMinutesWAT=()=>{const n=lagosNow();return n.getHours()*60+n.getMinutes()};
 
 function seed(){
  const S=[];const add=(d,a,b,t,c,g,p)=>S.push({id:uid(),day:d,start:tm(a),end:tm(b),title:t,cat:c,tag:g,status:"Planned",prop:!!p});
@@ -294,7 +321,6 @@ function seed(){
 5|16:00|17:00|spiritual|floor|Prayer at school before heading home
 5|17:00|17:30|buffer|buffer|Travel home (arrive by ~5:30 PM)
 5|17:30|18:00|buffer|buffer|Unwind: put down bag, change, relax
-5|18:00|18:30|buffer|buffer|Prepare something to eat
 5|18:30|19:30|finance|floor|Financial Growth
 5|19:30|20:00|spiritual|floor|Growth Plan: Bible reading or meditation
 5|20:00|20:30|buffer|buffer|Chats & follow-ups: reply, reach out to my guys
@@ -334,14 +360,54 @@ function layout(list){
  if(cl.length)flush();return out;
 }
 const H=36;const VIEW_ONLY=false;const ZONES=[{day:1,start:480,end:960,label:"At school"},{day:2,start:600,end:1020,label:"At school"},{day:3,start:480,end:1020,label:"School & CBS"},{day:5,start:600,end:1020,label:"At school"}];
+
 function setMobileSec(sec){
  mobSec=sec;
  document.body.dataset.sec=sec;
  document.querySelectorAll(".sec-tabs button").forEach(btn=>btn.classList.toggle("on",btn.dataset.sec===sec));
- if(sec==="schedule")render();
+ if(sec==="schedule"){render();scrollToCurrentTime(true)}
 }
+
+function scrollToCurrentTime(force){
+ if(!force&&didAutoScroll)return;
+ const gw=document.querySelector(".gw");
+ if(!gw)return;
+ const S=full?0:300,E=full?1440:1380,nowM=nowMinutesWAT();
+ const clamped=Math.max(S,Math.min(E-30,nowM));
+ if(innerWidth<=640){
+  const slotIdx=Math.floor((clamped-S)/30);
+  const rowEl=gw.querySelector(`.vrow[data-slot="${slotIdx}"]`);
+  if(rowEl){gw.scrollTop=Math.max(0,rowEl.offsetTop-16);didAutoScroll=true}
+ }else{
+  const x=((clamped-S)/30)*CW-120;
+  if(x>0){gw.scrollLeft=x;didAutoScroll=true}
+ }
+}
+
+function renderVerticalDay(d,S,E,nowM){
+ const curSlot=Math.floor((Math.max(S,Math.min(E-30,nowM))-S)/30);
+ const zDay=ZONES.filter(z=>z.day==d);
+ let out=`<div class="vgrid">`;
+ for(let m=S,idx=0;m<E;m+=30,idx++){
+  const slotStart=m,slotEnd=m+30;
+  const isNow=d==todayIdx()&&idx===curSlot;
+  const starting=blocks.filter(b=>b.day==d&&b.start>=slotStart&&b.start<slotEnd).sort((a,z)=>a.start-z.start||a.end-z.end);
+  const activeZones=zDay.filter(z=>z.start===slotStart||(idx===0&&z.start<slotStart&&z.end>slotStart));
+  const zHtml=activeZones.map(z=>`<div class="vzone">${esc(z.label)}</div>`).join("");
+  const bHtml=starting.map(b=>{
+   const c=CATS[b.cat]||CATS.buffer;
+   const stCls=`${c[3]?" k":""}${b.status=="Done"?" done":b.status=="Missed"?" missed":""}${fCat&&fCat!=b.cat?" dim":""}${selId==b.id?" sel":""}`;
+   const mark=b.status=="Done"?"✓ ":b.status=="Missed"?"✕ ":"";
+   return`<div class="vblk${stCls}" data-id="${b.id}" style="--h:${c[1]};--s:${c[2]}%"><b>${mark}${esc(b.title)}</b><small>${fmt(b.start)}–${fmt(b.end)} · ${c[0]}${b.prop?" · Proposed":""}</small></div>`;
+  }).join("");
+  out+=`<div class="vrow${m%60===0?" hr-mark":""}${isNow?" now-row":""}" data-slot="${idx}"><div class="vtime">${fmt(m)}</div><div class="vslots">${zHtml}${bHtml}</div></div>`;
+ }
+ out+=`</div>`;
+ return out;
+}
+
 function render(){
- const S=full?0:300,E=full?1440:1380,td=todayIdx(),isMob=innerWidth<=640;
+ const S=full?0:300,E=full?1440:1380,td=todayIdx(),nowM=nowMinutesWAT(),isMob=innerWidth<=640;
  const days=fDay=="all"?[0,1,2,3,4,5,6]:[+fDay];
  $("b24").textContent=full?"Show 5 AM–11 PM":"Show 24h";
  $("qtarget").textContent=FULLD[qDay()];
@@ -351,11 +417,11 @@ function render(){
  const pl={},dn={};Object.keys(CATS).forEach(c=>{pl[c]=0;dn[c]=0});
  blocks.forEach(b=>{const m=b.end-b.start;pl[b.cat]+=m;if(b.status=="Done")dn[b.cat]+=m});
  let tf=0;
- const dayList=isMob?[qDay()]:[0,1,2,3,4,5,6];
+ const activeFloorDay=qDay();
  const ds=[];for(let d=0;d<7;d++){let n=0;CORE.forEach(c=>{let q=0;blocks.forEach(b=>{if(b.day==d&&b.cat==c&&b.status=="Done")q+=b.end-b.start});if(q>=30)n++});tf+=n;
-  if(dayList.includes(d)){
+  if(!isMob||d===activeFloorDay){
    const dots=CORE.map(c=>{let p=0,q=0;blocks.forEach(b=>{if(b.day==d&&b.cat==c){p+=b.end-b.start;if(b.status=="Done")q+=b.end-b.start}});return`<span class="dot ${q>=30?"d":p>=30?"p":""}" style="--h:${CATS[c][1]}" title="${CATS[c][0]}"></span>`}).join("");
-   ds.push(`<div class="dchip${d==td?" today":""}"><b>${FULLD[d]} ${n}/5</b><div class="dots">${dots}</div></div>`);
+   ds.push(`<div class="dchip${d==td?" today":""}"><b>${isMob?FULLD[d]:DAYS[d]} ${n}/5</b><div class="dots">${dots}</div></div>`);
   }
  }
  $("dstat").innerHTML=ds.join("");renderSummary();
@@ -365,7 +431,16 @@ function render(){
  // grid
  $("bfit").textContent=fit?"Wide view":"Fit screen";
  tipEl.classList.remove("on");tipEl.dataset.id="";
- const gw=document.querySelector(".gw"),W=gw.clientWidth,N=(E-S)/30,one=days.length==1,rowW=N*CW0(W,N);
+ const gw=document.querySelector(".gw"),W=gw.clientWidth,N=(E-S)/30,one=days.length==1;
+
+ if(isMob&&one){
+  gw.style.setProperty("--cw","40px");
+  $("grid").innerHTML=renderVerticalDay(days[0],S,E,nowM);
+  scrollToCurrentTime(false);
+  return;
+ }
+
+ const rowW=N*CW0(W,N);
  CW=CW0(W,N);gw.style.setProperty("--cw",CW+"px");
  const availH=window.innerHeight-gw.getBoundingClientRect().top-72;
  const hh=m=>{const x=Math.floor(m/60)%24;return((x%12)||12)+(x<12?" AM":" PM")};
@@ -395,6 +470,7 @@ function render(){
   h+=`<div class="hr"><div class="hl${d==td?" today":""}"${!one?` data-d="${d}" title="Show ${FULLD[d]} only" style="cursor:pointer"`:""}>${DAYS[d]}<small>${d==td?"Today":FULLD[d]}</small></div><div class="hc${d==td?" today":""}" data-d="${d}" data-s="${S}" style="width:${rowW}px;height:${rowH}px">${inner}</div></div>`;
  });
  $("grid").innerHTML=h;
+ scrollToCurrentTime(false);
 }
 const CW0=(W,N)=>fit?Math.max(W<640?52:24,(W-78)/N):64;
 function showInfo(b){const c=CATS[b.cat]||CATS.buffer;$("info").innerHTML=`<b>${esc(b.title)}</b> <small>· ${FULLD[b.day]} ${fmt(b.start)}–${fmt(b.end)} (${hrs(b.end-b.start)}) · ${c[0]}${b.prop?" · Proposed":""}${b.status=="Done"?" · Done":b.status=="Missed"?" · Missed":""}</small>`}
@@ -450,7 +526,7 @@ fillSel("f_d",DAYS.map((d,i)=>[i,FULLD[i]]));
 fillSel("fday",[["all","All days"],...DAYS.map((d,i)=>[i,FULLD[i]])]);
 $("fday").value=fDay;$("fday").onchange=e=>{fDay=e.target.value;render()};
 document.querySelector(".sec-tabs").addEventListener("click",e=>{const btn=e.target.closest("[data-sec]");if(btn)setMobileSec(btn.dataset.sec)});
-$("b24").onclick=()=>{full=!full;render()};$("bfit").onclick=()=>{fit=!fit;render()};
+$("b24").onclick=()=>{full=!full;didAutoScroll=false;render()};$("bfit").onclick=()=>{fit=!fit;render()};
 $("badd").onclick=()=>{const d=qDay(),s=Math.max(freeSlot(d),0);openEdit({title:"",cat:"skills",day:d,start:s,end:s+30,tag:"floor",status:"Planned",prop:false},true)};
 $("bexp").onclick=()=>openIO("exp");$("bimp").onclick=()=>openIO("imp");
 $("bref").onclick=()=>{blocks=load();render();toast("Refreshed from saved data")};
@@ -463,16 +539,14 @@ $("legend").onclick=e=>{const c=e.target.closest(".chip");if(!c)return;fCat=c.da
 $("cards").onclick=e=>{const q=e.target.closest("[data-q]");if(q)quickAdd(q.dataset.q)};
 $("grid").onclick=e=>{
  const dl=e.target.closest(".hl[data-d]");if(dl){fDay=dl.dataset.d;$("fday").value=fDay;render();return}
- const bl=e.target.closest(".blk");
- if(bl){const b=blocks.find(x=>x.id==bl.dataset.id);if(b){selId=b.id;showInfo(b);document.querySelectorAll(".blk.sel").forEach(x=>x.classList.remove("sel"));bl.classList.add("sel");openDetail(b)}return}
- };
+ const bl=e.target.closest(".blk, .vblk");
+ if(bl){const b=blocks.find(x=>x.id==bl.dataset.id);if(b){selId=b.id;showInfo(b);document.querySelectorAll(".blk.sel, .vblk.sel").forEach(x=>x.classList.remove("sel"));bl.classList.add("sel");openDetail(b)}return}
+};
 window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{syncMobileSections();render()},120)});
 function syncMobileSections(){
- if(innerWidth<640){
-  document.querySelectorAll("details.tp, details.wk").forEach(d=>d.open=false);
+ if(innerWidth<=640){
   document.body.dataset.sec=mobSec;
  }else{
-  document.querySelectorAll("details.tp, details.wk").forEach(d=>d.open=true);
   delete document.body.dataset.sec;
  }
 }
