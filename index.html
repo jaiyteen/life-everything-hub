@@ -90,6 +90,19 @@ textarea{width:100%;height:260px;font:12px/1.4 ui-monospace,Menlo,monospace;back
 :root[data-theme="dark"]{--rdv:#f97066}
 .rd{color:var(--rdv)}.rdl{border-top:2px solid var(--rdv)}
 .av{margin:4px 0 0;padding-left:18px;font-size:13px}.av li{margin:3px 0}
+.blk.missed{background-image:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--rdv) 30%,transparent) 6px 9px);box-shadow:inset 0 0 0 1.5px var(--rdv)}
+.seg{display:flex;gap:6px}.seg button{flex:1}
+#bd .btns{flex-wrap:nowrap}
+details.panel>summary{cursor:pointer;list-style:none}details.panel>summary::-webkit-details-marker{display:none}
+.wk h4{margin:14px 0 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
+.wk-top{margin:8px 0 2px;font-size:14px}
+.wr{padding:4px 0}.wr .t{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;margin-bottom:3px}.wr small{color:var(--mu);font-size:11.5px;text-align:right}
+.sb{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--ln2)}.sb i{display:block;height:100%}.sb .g{background:#2fa36b}.sb .r{background:var(--rdv)}
+.fg{display:grid;grid-template-columns:minmax(78px,1.5fr) repeat(7,1fr);gap:4px;font-size:12px;text-align:center;align-items:center}
+.fg b{font-size:11px;color:var(--mu);font-weight:600}.fl{text-align:left;font-size:11.5px}
+.fc{padding:6px 0;border-radius:6px;background:var(--ln);color:var(--mu)}
+.fc.ok{background:color-mix(in srgb,#2fa36b 22%,transparent);color:#2fa36b;font-weight:700}
+.fc.ms{background:color-mix(in srgb,var(--rdv) 16%,transparent);color:var(--rdv);font-weight:700}
 @media(max-width:640px){.days{grid-template-columns:repeat(7,minmax(46px,1fr));overflow-x:auto}}
 </style></head>
 <body><div class="wrap">
@@ -100,16 +113,17 @@ textarea{width:100%;height:260px;font:12px/1.4 ui-monospace,Menlo,monospace;back
   <button id="b24">Show 24h</button><button id="bfit">Wide view</button>
   <button class="pri" id="badd" style="display:none">+ Add block</button>
   <button id="bexp">Export JSON</button><button id="bimp">Import JSON</button>
-  <button id="bref">↻ Refresh</button><button class="dng" id="brst">Reset to Default Schedule</button>
+  <button id="bref" style="display:none">↻ Refresh</button><button class="dng" id="brst" style="display:none">Reset to Default Schedule</button>
  </div>
 </div>
-<div class="panel" style="display:none">
- <div class="chips" id="legend" style="display:none"></div>
+<details class="panel tp" open><summary><b>Filters &amp; daily floors</b> <small class="sub">· tap a colour to highlight it</small></summary>
+ <div class="chips" id="legend" style="margin-top:8px"></div>
  <div class="days" id="dstat"></div>
-</div>
-<div class="panel" style="display:none"><div class="sub" style="margin-bottom:6px">Core development areas · 30 minutes is the daily floor, not the ceiling · Learn → Practise → Apply → Produce → Review · quick-add targets <b id="qtarget"></b></div><div class="cards" id="cards"></div></div>
-<div class="gw"><div class="hg" id="grid"></div></div><div id="info"><small>Hover any block for its full details, or click it to pin the details here.</small></div>
+</details>
+<details class="panel tp" open><summary><b>Core development areas</b> <small class="sub">· 30 minutes a day is the floor, not the ceiling</small><span id="qtarget" hidden></span></summary><div class="cards" id="cards" style="margin-top:8px"></div></details>
+<div class="gw"><div class="hg" id="grid"></div></div><div id="info"><small>Hover or tap any block for details, status (done / missed) and what to avoid.</small></div>
 <div id="lg" class="panel lg"></div>
+<details class="panel wk" open><summary><b>End-of-week summary</b></summary><div id="wkb"></div></details>
 </div>
 
 <dialog id="dlg">
@@ -120,7 +134,7 @@ textarea{width:100%;height:260px;font:12px/1.4 ui-monospace,Menlo,monospace;back
   <label>Start</label><select id="f_s"></select>
   <label>End</label><select id="f_e"></select>
   <label>Tag</label><select id="f_g"><option value="anchor">Confirmed Anchor</option><option value="floor">30m Daily Floor</option><option value="buffer">Buffer / Open</option></select>
-  <label>Status</label><select id="f_st"><option>Planned</option><option>Done</option></select>
+  <label>Status</label><select id="f_st"><option>Planned</option><option>Done</option><option>Missed</option></select>
   <label>Proposed</label><label><input type="checkbox" id="f_p"> Proposed / Editable</label></div>
  <div class="err" id="ferr"></div>
  <div class="btns"><button class="dng" id="fdel">Delete</button><button id="fdup">Duplicate</button><button id="fcan">Cancel</button><button class="pri" id="fsave">Save</button></div>
@@ -136,7 +150,7 @@ textarea{width:100%;height:260px;font:12px/1.4 ui-monospace,Menlo,monospace;back
 <dialog id="bd">
  <div id="bdh" class="bd-top"></div>
  <div id="bdb"></div>
- <div class="btns"><button class="pri" id="bdx" tabindex="-1">Close</button></div>
+ <div class="btns"><button class="dng" id="bdd" tabindex="-1">Delete −</button><button id="bde" tabindex="-1">Edit</button><button class="pri" id="bdx" tabindex="-1">Close</button></div>
 </dialog>
 <div id="toast"></div>
 
@@ -293,7 +307,7 @@ function layout(list){
  list.forEach(b=>{if(cl.length&&b.start>=ce){flush();ce=0}cl.push({...b});ce=Math.max(ce,b.end)});
  if(cl.length)flush();return out;
 }
-const H=36;const VIEW_ONLY=true;const ZONES=[{day:1,start:480,end:960,label:"At school"},{day:2,start:600,end:1020,label:"At school"},{day:3,start:480,end:1020,label:"School & CBS"},{day:5,start:600,end:1020,label:"At school"}];
+const H=36;const VIEW_ONLY=false;const ZONES=[{day:1,start:480,end:960,label:"At school"},{day:2,start:600,end:1020,label:"At school"},{day:3,start:480,end:1020,label:"School & CBS"},{day:5,start:600,end:1020,label:"At school"}];
 function render(){
  const S=full?0:300,E=full?1440:1380,td=todayIdx();
  const days=fDay=="all"?[0,1,2,3,4,5,6]:[+fDay];
@@ -306,9 +320,9 @@ function render(){
  blocks.forEach(b=>{const m=b.end-b.start;pl[b.cat]+=m;if(b.status=="Done")dn[b.cat]+=m});
  let tf=0;
  const ds=[];for(let d=0;d<7;d++){let n=0;const dots=CORE.map(c=>{let p=0,q=0;blocks.forEach(b=>{if(b.day==d&&b.cat==c){p+=b.end-b.start;if(b.status=="Done")q+=b.end-b.start}});if(q>=30)n++;return`<span class="dot ${q>=30?"d":p>=30?"p":""}" style="--h:${CATS[c][1]}" title="${CATS[c][0]}"></span>`}).join("");tf+=n;ds.push(`<div class="dchip${d==td?" today":""}"><b>${DAYS[d]}</b> ${n}/5<div class="dots">${dots}</div></div>`)}
- $("dstat").innerHTML=ds.join("");
+ $("dstat").innerHTML=ds.join("");renderSummary();
  $("cards").innerHTML=CORE.map(c=>{let p=0,q=0;const d=qDay();blocks.forEach(b=>{if(b.day==d&&b.cat==c){p+=b.end-b.start;if(b.status=="Done")q+=b.end-b.start}});
-  return`<div class="card" style="--h:${CATS[c][1]}"><b>${CATS[c][0]}</b><small>Week: ${hrs(pl[c])} planned · ${hrs(dn[c])} done</small><small>${DAYS[d]}: ${q}m done of ${p}m planned</small><button data-q="${c}">+30m</button></div>`}).join("")+
+  return`<div class="card" style="--h:${CATS[c][1]}"><b>${CATS[c][0]}</b><small>Week: ${hrs(pl[c])} planned · ${hrs(dn[c])} done</small><small>${DAYS[d]}: ${q}m done of ${p}m planned</small></div>`}).join("")+
   `<div class="card" style="--h:215"><b>Weekly floors</b><small>${tf}/35 core floors done</small><small>Other: ${["ministry","class","church","buffer"].map(c=>CATS[c][0].split(" ")[0]+" "+hrs(pl[c])).join(" · ")}</small></div>`;
  // grid
  $("bfit").textContent=fit?"Wide view":"Fit screen";
@@ -326,7 +340,7 @@ function render(){
  days.forEach(d=>{
   const vis=blocks.filter(b=>b.day==d&&b.end>S&&b.start<E).map(b=>({...b,start:Math.max(b.start,S),end:Math.min(b.end,E),os:b.start,oe:b.end}));
   const zh=ZONES.filter(z=>z.day==d&&z.end>S&&z.start<E).map(z=>{const a=Math.max(z.start,S),e2=Math.min(z.end,E);return`<div class="zone" style="left:${(a-S)/30*CW}px;width:${(e2-a)/30*CW}px" title="${z.label}">${z.label}</div>`}).join("");
-  const cls=b=>{const c=CATS[b.cat]||CATS.buffer;return{c,k:`${c[3]?" k":""}${b.status=="Done"?" done":""}${fCat&&fCat!=b.cat?" dim":""}${selId==b.id?" sel":""}`}};
+  const cls=b=>{const c=CATS[b.cat]||CATS.buffer;return{c,k:`${c[3]?" k":""}${b.status=="Done"?" done":b.status=="Missed"?" missed":""}${fCat&&fCat!=b.cat?" dim":""}${selId==b.id?" sel":""}`}};
   let rowH,inner="";
   if(one){
    vis.sort((a,b)=>a.start-b.start||a.end-b.end);const lanes=[];
@@ -334,18 +348,18 @@ function render(){
    const L=Math.max(1,lanes.length),laneH=Math.max(70,Math.min(150,Math.floor((availH-48)/L)));
    rowH=18+L*laneH;
    inner=zh+vis.map(b=>{const{c,k}=cls(b),ch=laneH-4,[hd,dt]=splitT(b.title),nr=CW<52,vt=nr&&b.ow<56,tl=vt?1:nr?Math.min(5,Math.max(1,Math.floor((ch-34)/13.5))):(ch>=80?2:1),dl=dt&&!(nr&&b.ow<100)?Math.max(0,Math.floor((ch-14-13.5*tl-13)/12.5)):0;
-    return`<div class="blk cd${k}${vt?" vt":""}${nr&&!vt?" nw":""}" data-id="${b.id}" style="--h:${c[1]};--s:${c[2]}%;left:${b.cx}px;top:${17+b.lane*laneH}px;width:${b.ow}px;height:${ch}px"><i style="left:${b.px-b.cx}px;width:${Math.max(b.bw,3)}px"></i><b style="-webkit-line-clamp:${tl}">${b.status=="Done"?"✓ ":""}${esc(hd)}</b>${dl?`<p style="-webkit-line-clamp:${dl}">${esc(dt)}</p>`:""}<span>${nr?sh(b.os,b.oe):fmt(b.os)+"–"+fmt(b.oe)}</span></div>`}).join("");
+    return`<div class="blk cd${k}${vt?" vt":""}${nr&&!vt?" nw":""}" data-id="${b.id}" style="--h:${c[1]};--s:${c[2]}%;left:${b.cx}px;top:${17+b.lane*laneH}px;width:${b.ow}px;height:${ch}px"><i style="left:${b.px-b.cx}px;width:${Math.max(b.bw,3)}px"></i><b style="-webkit-line-clamp:${tl}">${b.status=="Done"?"✓ ":b.status=="Missed"?"✕ ":""}${esc(hd)}</b>${dl?`<p style="-webkit-line-clamp:${dl}">${esc(dt)}</p>`:""}<span>${nr?sh(b.os,b.oe):fmt(b.os)+"–"+fmt(b.oe)}</span></div>`}).join("");
   }else{
    rowH=weekH;const area=rowH-16;
    inner=zh+layout(vis).map(b=>{const{c,k}=cls(b),left=(b.start-S)/30*CW,w=(b.end-b.start)/30*CW-2,laneH=area/b.n,ht=laneH-2,lines=Math.floor((ht-8)/13.5),sp=w>=100&&lines>=4,tl=Math.max(1,lines-(sp?1:0));
-    return`<div class="blk${k}" data-id="${b.id}" style="--h:${c[1]};--s:${c[2]}%;left:${left}px;top:${15+b.lane*laneH}px;width:${w}px;height:${ht}px">${w>=46&&lines>=1?`<b style="-webkit-line-clamp:${tl}">${b.status=="Done"?"✓ ":""}${esc(b.title)}</b>`:""}${sp?`<span>${fmt(b.os)}–${fmt(b.oe)}</span>`:""}</div>`}).join("");
+    return`<div class="blk${k}" data-id="${b.id}" style="--h:${c[1]};--s:${c[2]}%;left:${left}px;top:${15+b.lane*laneH}px;width:${w}px;height:${ht}px">${w>=46&&lines>=1?`<b style="-webkit-line-clamp:${tl}">${b.status=="Done"?"✓ ":b.status=="Missed"?"✕ ":""}${esc(b.title)}</b>`:""}${sp?`<span>${fmt(b.os)}–${fmt(b.oe)}</span>`:""}</div>`}).join("");
   }
   h+=`<div class="hr"><div class="hl${d==td?" today":""}"${!one?` data-d="${d}" title="Show ${FULLD[d]} only" style="cursor:pointer"`:""}>${DAYS[d]}<small>${d==td?"Today":FULLD[d]}</small></div><div class="hc${d==td?" today":""}" data-d="${d}" data-s="${S}" style="width:${rowW}px;height:${rowH}px">${inner}</div></div>`;
  });
  $("grid").innerHTML=h;
 }
 const CW0=(W,N)=>fit?Math.max(W<640?52:24,(W-78)/N):64;
-function showInfo(b){const c=CATS[b.cat]||CATS.buffer;$("info").innerHTML=`<b>${esc(b.title)}</b> <small>· ${FULLD[b.day]} ${fmt(b.start)}–${fmt(b.end)} (${hrs(b.end-b.start)}) · ${c[0]}${b.prop?" · Proposed":""}${b.status=="Done"?" · Done":""}</small>`}
+function showInfo(b){const c=CATS[b.cat]||CATS.buffer;$("info").innerHTML=`<b>${esc(b.title)}</b> <small>· ${FULLD[b.day]} ${fmt(b.start)}–${fmt(b.end)} (${hrs(b.end-b.start)}) · ${c[0]}${b.prop?" · Proposed":""}${b.status=="Done"?" · Done":b.status=="Missed"?" · Missed":""}</small>`}
 const qDay=()=>fDay=="all"?todayIdx():+fDay;
 
 // editor
@@ -353,7 +367,7 @@ function fillSel(id,arr){$(id).innerHTML=arr.map(a=>`<option value="${a[0]}">${a
 function openEdit(b,isNew){
  edId=isNew?null:b.id;$("dt").textContent=isNew?"Add block":"Edit block";
  $("f_t").value=b.title;$("f_c").value=b.cat;$("f_d").value=b.day;$("f_s").value=b.start;$("f_e").value=b.end;$("f_g").value=b.tag;$("f_st").value=b.status;$("f_p").checked=!!b.prop;
- $("fdel").style.display=isNew?"none":"";$("fdup").style.display=isNew?"none":"";$("ferr").textContent="";$("dlg").showModal();
+ $("fdel").style.display=isNew?"none":"";$("fdup").style.display="none";$("ferr").textContent="";$("dlg").showModal();
 }
 function readForm(){return{title:$("f_t").value.trim()||"Untitled",cat:$("f_c").value,day:+$("f_d").value,start:+$("f_s").value,end:+$("f_e").value,tag:$("f_g").value,status:$("f_st").value,prop:$("f_p").checked}}
 function commit(dup){
@@ -377,7 +391,7 @@ function openIO(mode){
 function doImport(){
  try{
   let o=JSON.parse($("iota").value);if(!Array.isArray(o))o=o.blocks;if(!Array.isArray(o))throw 0;
-  const ok=o.map(b=>({id:uid(),day:Math.min(6,Math.max(0,b.day|0)),start:Math.round(b.start/30)*30,end:Math.round(b.end/30)*30,title:String(b.title||"Untitled"),cat:CATS[b.cat]?b.cat:"buffer",tag:TAGS.includes(b.tag)?b.tag:"buffer",status:b.status=="Done"?"Done":"Planned",prop:!!b.prop})).filter(b=>b.end>b.start&&b.start>=0&&b.end<=1440);
+  const ok=o.map(b=>({id:uid(),day:Math.min(6,Math.max(0,b.day|0)),start:Math.round(b.start/30)*30,end:Math.round(b.end/30)*30,title:String(b.title||"Untitled"),cat:CATS[b.cat]?b.cat:"buffer",tag:TAGS.includes(b.tag)?b.tag:"buffer",status:["Done","Missed"].includes(b.status)?b.status:"Planned",prop:!!b.prop})).filter(b=>b.end>b.start&&b.start>=0&&b.end<=1440);
   if(!ok.length)throw 0;blocks=ok;save();render();$("iod").close();toast("Imported "+ok.length+" blocks");
  }catch(e){$("ioerr").textContent="Could not read that JSON. Paste a full export (an array of blocks)."}
 }
@@ -391,7 +405,7 @@ function openDetail(b){
  const all=blocks.filter(x=>x.day==b.day&&x.id!=b.id).sort((a,z)=>a.start-z.start||a.end-z.end);
  const same=all.filter(x=>x.start<b.end&&x.end>b.start),ear=all.filter(x=>x.end<=b.start),lat=all.filter(x=>x.start>=b.end);
  const sec=(t,l)=>l.length?`<div class="bd-sec">${t}</div>`+l.map(row).join(""):"";
- $("bdb").innerHTML=`<div class="bd-sec">Do now</div><p class="bd-do">${esc(dt||hd)}</p>`+`<div class="bd-sec rd rdl" style="padding-top:6px;margin-top:16px"><b>Avoid right now</b></div><ul class="av">${avoidList(b).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`+"";
+ $("bdb").innerHTML=statusBar(b)+`<div class="bd-sec">Do now</div><p class="bd-do">${esc(dt||hd)}</p>`+`<div class="bd-sec rd rdl" style="padding-top:6px;margin-top:16px"><b>Avoid right now</b></div><ul class="av">${avoidList(b).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`+"";
  $("bd").showModal();$("bd").scrollTop=0;
 }
 // init
@@ -415,12 +429,8 @@ $("cards").onclick=e=>{const q=e.target.closest("[data-q]");if(q)quickAdd(q.data
 $("grid").onclick=e=>{
  const dl=e.target.closest(".hl[data-d]");if(dl){fDay=dl.dataset.d;$("fday").value=fDay;render();return}
  const bl=e.target.closest(".blk");
- if(bl){const b=blocks.find(x=>x.id==bl.dataset.id);if(b){selId=b.id;showInfo(b);document.querySelectorAll(".blk.sel").forEach(x=>x.classList.remove("sel"));bl.classList.add("sel");if(VIEW_ONLY)openDetail(b);else openEdit(b)}return}
- if(VIEW_ONLY)return;
- const col=e.target.closest(".hc");if(!col)return;
- const x=e.clientX-col.getBoundingClientRect().left,S0=+col.dataset.s,s0=S0+Math.floor(x/CW)*30,d=+col.dataset.d;
- openEdit({title:"",cat:"skills",day:d,start:s0,end:Math.min(s0+30,1440),tag:"floor",status:"Planned",prop:false},true);
-};
+ if(bl){const b=blocks.find(x=>x.id==bl.dataset.id);if(b){selId=b.id;showInfo(b);document.querySelectorAll(".blk.sel").forEach(x=>x.classList.remove("sel"));bl.classList.add("sel");openDetail(b)}return}
+ };
 window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(render,120)});
 function parkItems(b){
  const isChat=x=>/^(chats|follow up|catch up:)/.test(x.title.toLowerCase());
@@ -429,6 +439,26 @@ function parkItems(b){
 }
 function parkHtml(b){const l=parkItems(b);if(!l.length)return"";return`<div class="bd-sec" style="margin-top:16px;color:var(--tx)">Park it: these have their own slot</div>`+l.map(x=>{const cc=CATS[x.cat]||CATS.buffer;return`<div class="nr" style="--h:${cc[1]}"><i></i><span>${esc(splitT2(x.title)[0])}</span><small>${fmt(x.start)}–${fmt(x.end)}</small></div>`}).join("")}
 function parkTip(b){const l=parkItems(b);if(!l.length)return"";return`<small style="margin-top:6px"><b style="display:inline;font-size:12px">Park it, own slot:</b> ${l.map(x=>esc(splitT2(x.title)[0])+" "+fmt(x.start)).join(" · ")}</small><small style="margin-top:6px">Click for details</small>`}
+let curId=null,delArm=false;
+function statusBar(b){curId=b.id;return`<div class="bd-sec">Status</div><div class="seg">${["Planned","Done","Missed"].map(s=>`<button data-s="${s}" class="${b.status==s?"pri":""}">${s=="Done"?"✓ ":s=="Missed"?"✕ ":""}${s}</button>`).join("")}</div>`}
+$("bdb").addEventListener("click",e=>{const s=e.target.closest("[data-s]");if(!s)return;const b=blocks.find(x=>x.id==curId);if(!b)return;b.status=s.dataset.s;save();render();$("bd").close();toast(b.status=="Done"?"Marked done ✓":b.status=="Missed"?"Marked missed ✕":"Back to planned")});
+$("bde").onclick=()=>{const b=blocks.find(x=>x.id==curId);if(b){$("bd").close();openEdit(b)}};
+$("bdd").onclick=()=>{const t=$("bdd");if(!delArm){delArm=true;t.textContent="Tap again to delete";setTimeout(()=>{delArm=false;t.textContent="Delete −"},3000);return}delArm=false;t.textContent="Delete −";blocks=blocks.filter(x=>x.id!=curId);save();render();$("bd").close();toast("Block deleted")};
+if(innerWidth<640)document.querySelectorAll("details.tp").forEach(d=>d.open=false);
+function renderSummary(){
+ const H2=m=>(+(m/60).toFixed(1))+"h";
+ const agg=f=>{let p=0,d=0,m=0;blocks.filter(f).forEach(b=>{const x=b.end-b.start;p+=x;if(b.status=="Done")d+=x;else if(b.status=="Missed")m+=x});return{p,d,m}};
+ const bar=a=>`<div class="sb"><i class="g" style="width:${a.p?a.d/a.p*100:0}%"></i><i class="r" style="width:${a.p?a.m/a.p*100:0}%"></i></div>`;
+ const row=(n,a)=>`<div class="wr"><div class="t"><span>${n}</span><small>${H2(a.d)} done · ${H2(a.m)} missed · ${H2(a.p)} planned</small></div>${bar(a)}</div>`;
+ const T=agg(()=>true),nd=blocks.filter(b=>b.status=="Done").length,nm=blocks.filter(b=>b.status=="Missed").length,np=blocks.length-nd-nm;
+ let tot=0;const dn=[0,0,0,0,0,0,0];
+ let g=`<div class="fg"><b></b>${DAYS.map(d=>`<b>${d}</b>`).join("")}`;
+ CORE.forEach(c=>{g+=`<span class="fl">${CATS[c][0]}</span>`;for(let d=0;d<7;d++){let p=0,q=0,ms=0;blocks.filter(b=>b.day==d&&b.cat==c).forEach(b=>{const x=b.end-b.start;p+=x;if(b.status=="Done")q+=x;else if(b.status=="Missed")ms+=x});const ok=q>=30;if(ok){tot++;dn[d]++}const k=ok?"ok":ms?"ms":p?"pl":"no";g+=`<span class="fc ${k}">${ok?"✓":ms?"✕":p?"○":"–"}</span>`}});
+ g+=`<b class="fl">Floors met</b>`+dn.map(n=>`<b>${n}/5</b>`).join("")+`</div>`;
+ const cats=Object.keys(CATS).map(k=>[CATS[k][0],agg(b=>b.cat==k)]).filter(x=>x[1].p).map(x=>row(x[0],x[1])).join("");
+ const days=DAYS.map((n,d)=>row(FULLD[d],agg(b=>b.day==d))).join("");
+ $("wkb").innerHTML=`<p class="wk-top"><b>${Math.round(T.p?T.d/T.p*100:0)}%</b> of planned hours done · ${nd} blocks done · ${nm} missed · ${np} still planned · core floors <b>${tot}/35</b></p><small class="sub">Green = done, red = missed, grey = still planned.</small><h4>Daily core floors (30+ min done)</h4>${g}<h4>By category</h4>${cats}<h4>By day</h4>${days}`;
+}
 function avoidList(b){
  const t=b.title.toLowerCase(),c=b.cat,e=b.start<420;
  if(/bed|wind down|shower/.test(t))return["Scrolling or watching videos in bed","Replying to late chats","Staying up when 5:00 AM prayer is coming"];
@@ -465,7 +495,7 @@ const tipEl=document.createElement("div");tipEl.id="tip";document.body.appendChi
 $("grid").addEventListener("mousemove",e=>{
  const el=e.target.closest("[data-id]");if(!el||!el.classList.contains("blk")){tipEl.classList.remove("on");return}
  const b=blocks.find(x=>x.id==el.dataset.id);if(!b)return;
- if(tipEl.dataset.id!=b.id){const c=CATS[b.cat]||CATS.buffer;tipEl.dataset.id=b.id;tipEl.style.setProperty("--tc",`hsl(${c[1]} 65% 50%)`);tipEl.innerHTML=`<b>${esc(b.title)}</b><small>${FULLD[b.day]} · ${fmt(b.start)}–${fmt(b.end)} (${hrs(b.end-b.start)})</small><small>${c[0]}${b.prop?" · Proposed / Editable":""}${b.status=="Done"?" · Done":""}</small>${avoidTip(b)}`}
+ if(tipEl.dataset.id!=b.id){const c=CATS[b.cat]||CATS.buffer;tipEl.dataset.id=b.id;tipEl.style.setProperty("--tc",`hsl(${c[1]} 65% 50%)`);tipEl.innerHTML=`<b>${esc(b.title)}</b><small>${FULLD[b.day]} · ${fmt(b.start)}–${fmt(b.end)} (${hrs(b.end-b.start)})</small><small>${c[0]}${b.prop?" · Proposed / Editable":""}${b.status=="Done"?" · Done":b.status=="Missed"?" · Missed":""}</small>${avoidTip(b)}`}
  tipEl.classList.add("on");const w=tipEl.offsetWidth,t=tipEl.offsetHeight;let x=e.clientX+14,y=e.clientY+16;
  if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+t>innerHeight-8)y=e.clientY-t-14;tipEl.style.left=x+"px";tipEl.style.top=y+"px"});
 $("grid").addEventListener("mouseleave",()=>tipEl.classList.remove("on"));
