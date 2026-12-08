@@ -1,1854 +1,476 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#2563eb" />
-  <link rel="manifest" href="manifest.json" />
-  <title>Life &amp; Everything Hub — Personal OS &amp; Rundown</title>
-  <style>
-    :root {
-      --bg: #f4f6fa;
-      --surface: #ffffff;
-      --surface-2: #f8fafc;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --active-fill: #2563eb;
-      --active-text: #ffffff;
-      --active-soft: #eff6ff;
-
-      --academics: #2563eb;
-      --academics-bg: #eff6ff;
-      --ministry: #7c3aed;
-      --ministry-bg: #f5f3ff;
-      --personal: #0d9488;
-      --personal-bg: #f0fdfa;
-      --break-c: #d97706;
-      --break-bg: #fffbeb;
-      --custom-c: #db2777;
-      --custom-bg: #fdf2f8;
-
-      --green: #16a34a;
-      --green-bg: #dcfce7;
-      --red: #dc2626;
-      --red-bg: #fee2e2;
-      --gray: #94a3b8;
-      --gray-bg: #f1f5f9;
-      --radius: 14px;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .app {
-      max-width: 1160px;
-      margin: 0 auto;
-      padding: 16px 14px 88px;
-    }
-
-    .header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .header h1 {
-      margin: 0;
-      font-size: 1.32rem;
-      letter-spacing: -0.02em;
-    }
-
-    .header .sub {
-      color: var(--muted);
-      font-size: 0.85rem;
-      margin-top: 2px;
-    }
-
-    .header-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      align-items: center;
-    }
-
-    button, input, select {
-      font: inherit;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-    }
-
-    input, select {
-      background: var(--surface);
-      color: var(--text);
-      padding: 10px 12px;
-      min-height: 42px;
-    }
-
-    button {
-      cursor: pointer;
-      background: var(--active-fill);
-      color: #fff;
-      border-color: var(--active-fill);
-      font-weight: 600;
-      padding: 9px 13px;
-      min-height: 40px;
-      transition: transform 0.06s ease, opacity 0.15s ease, background 0.15s ease;
-    }
-
-    button:hover { opacity: 0.94; }
-    button:active { transform: scale(0.985); }
-
-    button.ghost {
-      background: var(--surface);
-      color: var(--text);
-      border-color: var(--border);
-    }
-
-    button.tab-active {
-      background: #0f172a;
-      color: #ffffff;
-      border-color: #0f172a;
-    }
-
-    button.notify-on {
-      background: #ecfdf5;
-      color: #166534;
-      border-color: #86efac;
-    }
-
-    button.small {
-      padding: 7px 11px;
-      font-size: 0.8rem;
-      border-radius: 9px;
-      min-height: 36px;
-    }
-
-    button.btn-done.is-selected {
-      background: var(--green);
-      border-color: var(--green);
-      color: #fff;
-    }
-
-    button.btn-wontdo.is-selected {
-      background: var(--red);
-      border-color: var(--red);
-      color: #fff;
-    }
-
-    .auto-banner {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1e3a8a;
-      padding: 11px 14px;
-      border-radius: 12px;
-      margin-bottom: 14px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.86rem;
-      font-weight: 600;
-    }
-
-    .info-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.85rem;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 15px;
-      margin-bottom: 14px;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
-    }
-
-    .day-strip-top {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .day-strip-label {
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-    }
-
-    .days-grid {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 7px;
-      width: 100%;
-    }
-
-    .day-box {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      padding: 11px 6px;
-      min-height: 54px;
-      min-width: 0;
-      width: 100%;
-      border-radius: 12px;
-      border: 1.5px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      text-align: center;
-    }
-
-    .day-box .d-short { font-weight: 800; font-size: 0.85rem; }
-    .day-box .d-sub { font-size: 0.68rem; color: var(--muted); font-weight: 600; }
-
-    .day-box.is-today-filled {
-      background: var(--active-fill);
-      border-color: var(--active-fill);
-      color: var(--active-text);
-      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.24);
-    }
-
-    .day-box.is-today-filled .d-sub { color: rgba(255, 255, 255, 0.92); }
-
-    .day-box.is-selected:not(.is-today-filled) {
-      background: var(--active-soft);
-      border-color: var(--active-fill);
-      color: var(--active-fill);
-    }
-
-    .spaces-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .pill {
-      background: var(--surface);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 7px 12px;
-      min-height: 36px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 600;
-    }
-
-    .pill.active {
-      background: #0f172a;
-      color: #fff;
-      border-color: #0f172a;
-    }
-
-    .new-space-inline {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .new-space-inline input {
-      padding: 7px 11px;
-      font-size: 0.84rem;
-      width: 175px;
-      min-height: 38px;
-    }
-
-    .status-toast {
-      font-size: 0.78rem;
-      color: var(--green);
-      font-weight: 600;
-    }
-
-    .rundown-grid {
-      display: grid;
-      grid-template-columns: 1.55fr 1fr;
-      gap: 14px;
-      align-items: start;
-    }
-
-    @media (max-width: 900px) {
-      .rundown-grid { grid-template-columns: 1fr; }
-    }
-
-    .section-head {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .section-head h2 {
-      margin: 0;
-      font-size: 1.06rem;
-    }
-
-    .badge-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      background: var(--active-soft);
-      color: var(--active-fill);
-    }
-
-    .timeline {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .slot-row {
-      display: grid;
-      grid-template-columns: 128px 1fr;
-      gap: 12px;
-      align-items: stretch;
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      border-left-width: 5px;
-    }
-
-    .slot-row.cat-academics { border-left-color: var(--academics); }
-    .slot-row.cat-ministry  { border-left-color: var(--ministry); }
-    .slot-row.cat-personal  { border-left-color: var(--personal); }
-    .slot-row.cat-break     { border-left-color: var(--break-c); background: #fffdf7; }
-    .slot-row.cat-custom    { border-left-color: var(--custom-c); }
-
-    .slot-row.status-done   { background: #f0fdf4; border-color: #bbf7d0; }
-    .slot-row.status-wontdo { background: #fef2f2; border-color: #fecaca; opacity: 0.88; }
-
-    .slot-time {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .slot-range { font-weight: 700; font-size: 0.84rem; }
-    .slot-dur { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
-
-    .slot-body {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-    }
-
-    .slot-title { font-weight: 700; font-size: 0.94rem; }
-    .slot-row.status-done .slot-title { text-decoration: line-through; color: #166534; }
-    .slot-row.status-wontdo .slot-title { text-decoration: line-through; color: #991b1b; }
-
-    .slot-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 6px;
-      align-items: center;
-    }
-
-    .tag {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-
-    .tag.academics { background: var(--academics-bg); color: var(--academics); }
-    .tag.ministry  { background: var(--ministry-bg); color: var(--ministry); }
-    .tag.personal  { background: var(--personal-bg); color: var(--personal); }
-    .tag.break     { background: var(--break-bg); color: var(--break-c); }
-    .tag.custom    { background: var(--custom-bg); color: var(--custom-c); }
-
-    .state-pill {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-
-    .state-pill.done   { background: var(--green-bg); color: #166534; }
-    .state-pill.wontdo { background: var(--red-bg); color: #991b1b; }
-    .state-pill.unacc  { background: var(--gray-bg); color: #475569; }
-
-    .slot-note { font-size: 0.78rem; color: var(--muted); }
-
-    .slot-actions {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-      flex-wrap: wrap;
-    }
-
-    .add-slot-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px;
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-    }
-
-    .add-slot-grid .span-2 { grid-column: span 2; }
-    .add-slot-grid .span-all { grid-column: 1 / -1; }
-
-    .legend-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      margin-bottom: 10px;
-    }
-
-    .legend-dot {
-      display: inline-block;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      margin-right: 5px;
-    }
-
-    .stacked-bar {
-      display: flex;
-      height: 22px;
-      border-radius: 999px;
-      overflow: hidden;
-      background: var(--gray-bg);
-      border: 1px solid var(--border);
-      margin-bottom: 12px;
-    }
-
-    .bar-seg-green { background: var(--green); transition: width 0.25s ease; }
-    .bar-seg-red   { background: var(--red); transition: width 0.25s ease; }
-    .bar-seg-gray  { background: var(--gray); transition: width 0.25s ease; }
-
-    .day-bars {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 6px;
-      align-items: end;
-      height: 132px;
-      padding: 12px 8px 8px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      margin-bottom: 12px;
-    }
-
-    .day-col-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      height: 100%;
-      gap: 4px;
-    }
-
-    .day-col-stack {
-      width: 100%;
-      max-width: 38px;
-      height: 88px;
-      display: flex;
-      flex-direction: column-reverse;
-      background: var(--gray-bg);
-      border-radius: 6px;
-      overflow: hidden;
-    }
-
-    .day-col-lbl {
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: var(--muted);
-    }
-
-    .matrix-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .matrix-tile {
-      padding: 11px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-    }
-
-    .area-row {
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      margin-bottom: 8px;
-    }
-
-    .stats-mini {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .stat-box {
-      padding: 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-    }
-
-    .stat-box .s-label { font-size: 0.68rem; color: var(--muted); font-weight: 700; }
-    .stat-box .s-val   { font-size: 1rem; font-weight: 800; margin-top: 2px; }
-
-    .breakdown-wide-grid {
-      display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 14px;
-      align-items: start;
-    }
-
-    @media (max-width: 900px) {
-      .breakdown-wide-grid { grid-template-columns: 1fr; }
-    }
-
-    .log-list {
-      max-height: 260px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .log-item {
-      padding: 8px 10px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      font-size: 0.82rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .archive-card {
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      margin-bottom: 8px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .capture-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      padding: 9px 11px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-bottom: 8px;
-      background: var(--surface-2);
-    }
-
-    .free-banner {
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      color: #166534;
-      font-size: 0.84rem;
-      font-weight: 600;
-      margin-bottom: 10px;
-    }
-
-    .hidden-file { display: none; }
-
-    /* Dedicated Mobile View Refinements */
-    @media (max-width: 640px) {
-      .app {
-        padding: 12px 10px 84px;
-      }
-      .header {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 10px;
-      }
-      .header h1 {
-        font-size: 1.22rem;
-      }
-      .header-actions {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 6px;
-      }
-      .header-actions button {
-        width: 100%;
-        padding: 8px 8px;
-        font-size: 0.78rem;
-      }
-      .card {
-        padding: 12px;
-        border-radius: 12px;
-      }
-      .days-grid {
-        grid-template-columns: repeat(7, minmax(0, 1fr));
-        gap: 4px;
-      }
-      .day-box {
-        padding: 9px 2px;
-        min-height: 48px;
-        border-radius: 10px;
-      }
-      .day-box .d-short {
-        font-size: 0.74rem;
-      }
-      .day-box .d-sub {
-        font-size: 0.6rem;
-      }
-      .spaces-row {
-        flex-direction: column;
-        align-items: stretch;
-      }
-      .new-space-inline {
-        width: 100%;
-      }
-      .new-space-inline input {
-        flex: 1;
-        width: auto;
-      }
-      .slot-row {
-        grid-template-columns: 1fr;
-        gap: 8px;
-        padding: 11px;
-      }
-      .slot-time {
-        flex-direction: row;
-        justify-content: space-between;
-        align-items: center;
-        padding-bottom: 6px;
-        border-bottom: 1px dashed var(--border);
-      }
-      .slot-body {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 10px;
-      }
-      .slot-actions {
-        width: 100%;
-      }
-      .slot-actions button {
-        flex: 1;
-        min-height: 38px;
-      }
-      .add-slot-grid {
-        grid-template-columns: 1fr 1fr;
-      }
-      .add-slot-grid select,
-      .add-slot-grid .span-2,
-      .add-slot-grid .span-all {
-        grid-column: 1 / -1;
-      }
-      .stats-mini {
-        grid-template-columns: 1fr;
-      }
-    }
-  </style>
-</head>
-<body>
-  <div class="app">
-    <div class="header">
-      <div>
-        <h1>Life &amp; Everything Hub</h1>
-        <div class="sub" id="liveClockLine">Loading current day &amp; time...</div>
-      </div>
-      <div class="header-actions">
-        <button type="button" class="small tab-active" id="tabRundownBtn">Rundown</button>
-        <button type="button" class="ghost small" id="tabBreakdownBtn">Breakdown</button>
-        <button type="button" class="ghost small" id="jumpTodayBtn">Jump to Today</button>
-        <button type="button" class="ghost small" id="notifyBtn">Notifications: Off</button>
-        <button type="button" class="small" id="installBtn">Install App</button>
-        <button type="button" class="ghost small" id="exportBtn">Export All JSON</button>
-        <button type="button" class="ghost small" id="importBtn">Import JSON</button>
-        <input type="file" id="importFile" class="hidden-file" accept=".json" />
-      </div>
-    </div>
-
-    <div id="autoResetBanner" class="auto-banner" style="display:none;">
-      <span id="autoResetText"></span>
-      <button type="button" class="small" id="dismissBannerBtn">Got it</button>
-    </div>
-
-    <div id="installGuideBox" class="info-card" style="display:none;">
-      <span id="installGuideText"></span>
-      <button type="button" class="ghost small" id="closeInstallGuideBtn">Close</button>
-    </div>
-
-    <div class="card">
-      <div class="day-strip-top">
-        <span class="day-strip-label">Full Week Strip (Sun–Sat) • Active Day Highlighted</span>
-        <span class="badge-chip" id="activeDayIndicator">Active Day</span>
-      </div>
-      <div class="days-grid" id="daysGrid"></div>
-    </div>
-
-    <div class="spaces-row">
-      <div class="pills" id="spacePills"></div>
-      <div class="new-space-inline">
-        <input type="text" id="newSpaceInput" placeholder="New space (e.g. Health)" />
-        <button type="button" class="ghost small" id="addSpaceBtn">+ Space</button>
-        <span class="status-toast" id="spaceStatus"></span>
-      </div>
-    </div>
-
-    <!-- VIEW 1: DAILY RUNDOWN -->
-    <section id="rundownSection" class="rundown-grid">
-      <div class="card">
-        <div class="section-head">
-          <h2 id="rundownHeading">Daily Rundown</h2>
-          <span class="sub" id="rundownSummary"></span>
-        </div>
-
-        <div class="legend-row">
-          <span><i class="legend-dot" style="background:var(--green);"></i>✓ Done</span>
-          <span><i class="legend-dot" style="background:var(--red);"></i>✕ Won't Do</span>
-          <span><i class="legend-dot" style="background:var(--gray);"></i>Unaccounted (↺ Reset anytime)</span>
-        </div>
-
-        <div id="freeDayNotice"></div>
-        <div class="timeline" id="timelineContainer"></div>
-
-        <form class="add-slot-grid" id="addSlotForm">
-          <input type="time" id="slotStart" value="06:00" required title="Start time" />
-          <input type="time" id="slotEnd" value="06:30" required title="End time" />
-          <select id="slotCategory"></select>
-          <input type="text" id="slotTitle" class="span-2" placeholder="Activity block (e.g. 6:00–6:30 Spiritual Depth / Math / Skill)" required />
-          <input type="text" id="slotCustomSpace" placeholder="Note / focus (optional)" />
-          <button type="submit" class="span-all">+ Add Time Block to This Day</button>
-        </form>
-      </div>
-
-      <div class="card">
-        <div class="section-head">
-          <h2>Quick Capture &amp; Notes</h2>
-          <span class="sub" id="captureCount">0 open</span>
-        </div>
-        <form id="captureForm" style="display:flex; gap:6px; margin-bottom:10px;">
-          <input type="text" id="captureInput" placeholder="Freestyle note or idea..." style="flex:1;" required />
-          <button type="submit" class="small">+ Save</button>
-        </form>
-        <div id="captureList"></div>
-      </div>
-    </section>
-
-    <!-- VIEW 2: DEDICATED WIDE BREAKDOWN TAB -->
-    <section id="breakdownSection" style="display:none;">
-      <div class="card">
-        <div class="section-head">
-          <h2>Bird's-Eye Minute Breakdown</h2>
-          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-            <button type="button" class="ghost small tab-active" id="styleBarsBtn">Columns &amp; Bar</button>
-            <button type="button" class="ghost small" id="styleTilesBtn">Day Tiles</button>
-            <button type="button" class="ghost small" id="styleSpacesBtn">By Space</button>
-            <button type="button" class="small" id="generateReviewBtn">Generate</button>
-            <button type="button" class="ghost small" id="archiveResetNowBtn">Archive &amp; Reset Week</button>
-          </div>
-        </div>
-
-        <div class="legend-row">
-          <span><i class="legend-dot" style="background:var(--green);"></i>Green: Accounted For (✓ Done)</span>
-          <span><i class="legend-dot" style="background:var(--red);"></i>Red: Won't Do (✕)</span>
-          <span><i class="legend-dot" style="background:var(--gray);"></i>Gray: Unaccounted For</span>
-        </div>
-
-        <div class="stacked-bar" id="overallStackedBar">
-          <div class="bar-seg-green" id="segGreen" style="width:0%;"></div>
-          <div class="bar-seg-red" id="segRed" style="width:0%;"></div>
-          <div class="bar-seg-gray" id="segGray" style="width:100%;"></div>
-        </div>
-
-        <div class="stats-mini">
-          <div class="stat-box">
-            <div class="s-label">GREEN • ACCOUNTED FOR</div>
-            <div class="s-val" id="statGreenMins" style="color:var(--green);">0m</div>
-          </div>
-          <div class="stat-box">
-            <div class="s-label">RED • WON'T DO</div>
-            <div class="s-val" id="statRedMins" style="color:var(--red);">0m</div>
-          </div>
-          <div class="stat-box">
-            <div class="s-label">GRAY • UNACCOUNTED FOR</div>
-            <div class="s-val" id="statGrayMins" style="color:#475569;">0m</div>
-          </div>
-        </div>
-
-        <div id="visualStyleContainer"></div>
-        <div class="sub" id="reviewGeneratedMeta">Click Generate to inspect current minute breakdown (also auto-archives &amp; resets after Saturday 00:00).</div>
-      </div>
-
-      <div class="breakdown-wide-grid">
-        <div class="card">
-          <div class="section-head">
-            <h2>History Log (✓ Done &amp; ✕ Won't Do)</h2>
-            <span class="sub" id="historyCount">0 entries</span>
-          </div>
-          <div class="log-list" id="historyLogList"></div>
-        </div>
-
-        <div class="card">
-          <div class="section-head">
-            <h2>Breakdown History (Past Weeks)</h2>
-            <span class="sub" id="archiveCount">0 weeks</span>
-          </div>
-          <div id="weeklyArchivesList"></div>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <script>
-    const STORAGE_KEY = 'life_everything_hub_v7';
-    const WEEKDAYS = [
-      { idx: 0, key: 'sun', short: 'SUN', full: 'Sunday' },
-      { idx: 1, key: 'mon', short: 'MON', full: 'Monday' },
-      { idx: 2, key: 'tue', short: 'TUE', full: 'Tuesday' },
-      { idx: 3, key: 'wed', short: 'WED', full: 'Wednesday' },
-      { idx: 4, key: 'thu', short: 'THU', full: 'Thursday' },
-      { idx: 5, key: 'fri', short: 'FRI', full: 'Friday' },
-      { idx: 6, key: 'sat', short: 'SAT', full: 'Saturday' }
-    ];
-
-    function detectTodayKey() {
-      const d = new Date().getDay();
-      return (WEEKDAYS.find(w => w.idx === d) || WEEKDAYS[1]).key;
-    }
-
-    function timeToMinutes(hhmm) {
-      const [h, m] = (hhmm || '00:00').split(':').map(Number);
-      return (h || 0) * 60 + (m || 0);
-    }
-
-    function getSlotMinutes(slot) {
-      const diff = timeToMinutes(slot.end) - timeToMinutes(slot.start);
-      return diff > 0 ? diff : 30;
-    }
-
-    function format12h(hhmm) {
-      const [hRaw, mRaw] = (hhmm || '00:00').split(':').map(Number);
-      const h = hRaw || 0;
-      const m = mRaw || 0;
-      const suffix = h >= 12 ? 'PM' : 'AM';
-      const h12 = h % 12 === 0 ? 12 : h % 12;
-      return `${h12}:${String(m).padStart(2, '0')} ${suffix}`;
-    }
-
-    function formatDuration(startHHMM, endHHMM) {
-      const diff = timeToMinutes(endHHMM) - timeToMinutes(startHHMM);
-      if (diff <= 0) return '30m';
-      const hrs = Math.floor(diff / 60);
-      const mins = diff % 60;
-      if (hrs && mins) return `${hrs}h ${mins}m (${diff}m)`;
-      if (hrs) return `${hrs}h (${diff}m)`;
-      return `${mins}m`;
-    }
-
-    function getMostRecentSaturdayMidnight(now = new Date()) {
-      const d = new Date(now);
-      const dayOfWeek = d.getDay();
-      const satMidnight = new Date(d);
-      satMidnight.setHours(0, 0, 0, 0);
-      satMidnight.setDate(d.getDate() + (6 - dayOfWeek));
-      if (now >= satMidnight) return satMidnight.getTime();
-      satMidnight.setDate(satMidnight.getDate() - 7);
-      return satMidnight.getTime();
-    }
-
-    function getCycleIdForDate(now = new Date()) {
-      const satEnd = getMostRecentSaturdayMidnight(now);
-      const cycleStart = new Date(satEnd - 6 * 24 * 3600 * 1000);
-      const fmt = (dt) => dt.toISOString().slice(0, 10);
-      return `${fmt(cycleStart)}_to_${fmt(new Date(satEnd))}`;
-    }
-
-    const DEFAULT_STATE = {
-      activeCycleId: getCycleIdForDate(new Date()),
-      lastAutoSatBoundary: 0,
-      notificationsEnabled: false,
-      notifiedKeys: [],
-      customSpaces: [],
-      slots: {
-        sun: [
-          { id: 'su1', start: '07:00', end: '08:00', title: 'Personal Spiritual Walk & Word Reflection', category: 'ministry', spaceName: 'Ministry', note: 'Protected foundation', status: 'pending' },
-          { id: 'su2', start: '16:00', end: '17:00', title: 'Weekly Preview & Monday Floor Setup', category: 'personal', spaceName: 'Personal', note: 'Version 1 next actions', status: 'pending' }
-        ],
-        mon: [
-          { id: 'm1', start: '06:00', end: '07:00', title: 'Morning Devotional, Planning & Reset', category: 'ministry', spaceName: 'Ministry', note: 'Set daily priorities', status: 'pending' },
-          { id: 'm2', start: '07:00', end: '07:10', title: 'Prep & Pack Bag', category: 'personal', spaceName: 'Personal', note: '10m transition', status: 'pending' },
-          { id: 'm3', start: '07:10', end: '07:20', title: 'Short Break / Stretch & Hydrate', category: 'break', spaceName: 'Personal', note: '10m break', status: 'pending' },
-          { id: 'm4', start: '08:00', end: '10:00', title: 'CSC 309 – Artificial Intelligence', category: 'academics', spaceName: 'Academics', note: '300L 1st Sem Lecture', status: 'pending' },
-          { id: 'm5', start: '10:00', end: '12:00', title: 'MTH 304 – Complex Analysis I', category: 'academics', spaceName: 'Academics', note: '300L 1st Sem Lecture', status: 'pending' },
-          { id: 'm6', start: '18:00', end: '19:30', title: 'Evening Study / Ministry Follow-up', category: 'ministry', spaceName: 'Ministry', note: 'Notes & outreach sync', status: 'pending' }
-        ],
-        tue: [
-          { id: 't1', start: '06:00', end: '07:00', title: 'Morning Routine & Focus Block', category: 'personal', spaceName: 'Personal', note: '60m block', status: 'pending' },
-          { id: 't2', start: '07:10', end: '07:20', title: 'Morning Break', category: 'break', spaceName: 'Personal', note: '10m break', status: 'pending' },
-          { id: 't3', start: '10:00', end: '12:00', title: 'MTH 307 – Real Analysis II', category: 'academics', spaceName: 'Academics', note: '300L 1st Sem Lecture', status: 'pending' },
-          { id: 't4', start: '14:00', end: '15:30', title: 'Real Analysis II Practice & Personal Tasks', category: 'academics', spaceName: 'Academics', note: 'Problem sets & errands', status: 'pending' }
-        ],
-        wed: [
-          { id: 'w1', start: '06:00', end: '07:00', title: 'Morning Devotional & Midweek Check-in', category: 'ministry', spaceName: 'Ministry', note: '60m block', status: 'pending' },
-          { id: 'w2', start: '07:10', end: '07:20', title: 'Quick Break', category: 'break', spaceName: 'Personal', note: '10m break', status: 'pending' },
-          { id: 'w3', start: '08:00', end: '10:00', title: 'MTH 300 – Abstract Algebra I', category: 'academics', spaceName: 'Academics', note: '300L 1st Sem Lecture', status: 'pending' },
-          { id: 'w4', start: '10:00', end: '12:00', title: 'MTH 303 – Vector and Tensor Analysis', category: 'academics', spaceName: 'Academics', note: '300L 1st Sem Lecture', status: 'pending' },
-          { id: 'w5', start: '17:30', end: '19:00', title: 'Evening Personal & Ministry Prep', category: 'personal', spaceName: 'Personal', note: 'Midweek reset', status: 'pending' }
-        ],
-        thu: [
-          { id: 'th1', start: '06:30', end: '07:30', title: 'Morning Routine & Spiritual Reset', category: 'ministry', spaceName: 'Ministry', note: 'Free Day morning block', status: 'pending' },
-          { id: 'th2', start: '09:00', end: '11:00', title: 'FREE DAY — Deep Work / Catch-Up / Projects', category: 'personal', spaceName: 'Personal', note: 'No scheduled 300L lectures', status: 'pending' },
-          { id: 'th3', start: '11:00', end: '11:15', title: '15-Minute Break', category: 'break', spaceName: 'Personal', note: '15m break', status: 'pending' }
-        ],
-        fri: [
-          { id: 'f1', start: '06:30', end: '07:30', title: 'Morning Prep & Weekly Wrap-Up', category: 'personal', spaceName: 'Personal', note: '60m block', status: 'pending' },
-          { id: 'f2', start: '10:00', end: '12:00', title: 'MTH 301 – Metric Space Topology', category: 'academics', spaceName: 'Academics', note: '300L 1st Sem Lecture', status: 'pending' },
-          { id: 'f3', start: '15:00', end: '16:30', title: 'Ministry & Life Admin Review', category: 'ministry', spaceName: 'Ministry', note: 'End-of-week notes', status: 'pending' }
-        ],
-        sat: [
-          { id: 'sa1', start: '08:00', end: '08:45', title: 'Weekly Review: 5 Areas & Version 1 Output', category: 'personal', spaceName: 'Personal', note: '30m+ review & reset', status: 'pending' },
-          { id: 'sa2', start: '10:00', end: '11:30', title: 'Skills / Creative Output & Catch-Up', category: 'personal', spaceName: 'Personal', note: 'Hands-on execution', status: 'pending' }
-        ]
-      },
-      history: [],
-      weeklyArchives: [],
-      captures: [
-        { id: 'c1', text: 'Review CSC 309 & MTH 304 lecture notes', createdAt: Date.now() - 3600 * 1000 * 5, done: false },
-        { id: 'c2', text: 'Follow up on ministry & personal action items', createdAt: Date.now() - 3600 * 1000 * 30, done: false }
-      ]
-    };
-
-    function normalizeSlot(slot) {
-      const status = slot.status || (slot.done ? 'done' : 'pending');
-      return { ...slot, status };
-    }
-
-    function loadSavedState() {
-      const raw = JSON.parse(
-        localStorage.getItem(STORAGE_KEY) ||
-        localStorage.getItem('life_everything_hub_v6') ||
-        localStorage.getItem('life_everything_hub_v5') ||
-        localStorage.getItem('life_everything_hub_v4') ||
-        localStorage.getItem('life_everything_hub_v3') ||
-        'null'
-      );
-      if (!raw || !raw.slots) return DEFAULT_STATE;
-      const mergedSlots = {};
-      WEEKDAYS.forEach(w => {
-        mergedSlots[w.key] = (raw.slots[w.key] || DEFAULT_STATE.slots[w.key] || []).map(normalizeSlot);
-      });
-      return {
-        ...DEFAULT_STATE,
-        ...raw,
-        notificationsEnabled: Boolean(raw.notificationsEnabled),
-        notifiedKeys: Array.isArray(raw.notifiedKeys) ? raw.notifiedKeys : [],
-        customSpaces: Array.isArray(raw.customSpaces) ? raw.customSpaces : [],
-        slots: mergedSlots,
-        history: Array.isArray(raw.history) ? raw.history : [],
-        weeklyArchives: Array.isArray(raw.weeklyArchives) ? raw.weeklyArchives : [],
-        captures: Array.isArray(raw.captures) ? raw.captures : DEFAULT_STATE.captures
-      };
-    }
-
-    let state = loadSavedState();
-    const todayKey = detectTodayKey();
-    let selectedDayKey = todayKey;
-    let activeSpace = 'All';
-    let activeMainTab = 'rundown';
-    let breakdownStyle = 'bars';
-    let deferredInstallPrompt = null;
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function renderNotifyButton() {
-      const btn = document.getElementById('notifyBtn');
-      const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
-      if (state.notificationsEnabled && perm === 'granted') {
-        btn.textContent = 'Notifications: On';
-        btn.className = 'small notify-on';
-      } else {
-        btn.textContent = 'Notifications: Off';
-        btn.className = 'ghost small';
-      }
-    }
-
-    async function toggleNotifications() {
-      if (!('Notification' in window)) {
-        showInstallOrNotice('This browser does not support the Notification API. In-app reminders still work while the page is open.');
-        return;
-      }
-
-      if (state.notificationsEnabled && Notification.permission === 'granted') {
-        state.notificationsEnabled = false;
-        saveState();
-        renderNotifyButton();
-        return;
-      }
-
-      const permission = await Notification.requestPermission();
-      if (permission === 'granted') {
-        state.notificationsEnabled = true;
-        saveState();
-        renderNotifyButton();
-        new Notification('Life & Everything Hub', {
-          body: 'Block-start reminders are now active while the app is open.'
-        });
-      } else {
-        state.notificationsEnabled = false;
-        saveState();
-        renderNotifyButton();
-        showInstallOrNotice('Notification permission was not granted. You can enable it anytime in your browser site settings.');
-      }
-    }
-
-    function showInstallOrNotice(message) {
-      const box = document.getElementById('installGuideBox');
-      document.getElementById('installGuideText').textContent = message;
-      box.style.display = 'flex';
-    }
-
-    function checkScheduledBlockNotifications() {
-      const now = new Date();
-      const hh = String(now.getHours()).padStart(2, '0');
-      const mm = String(now.getMinutes()).padStart(2, '0');
-      const nowHHMM = `${hh}:${mm}`;
-      const dateStamp = now.toISOString().slice(0, 10);
-      const todaySlots = state.slots[todayKey] || [];
-
-      todaySlots.forEach(slot => {
-        if (slot.status === 'pending' && slot.start === nowHHMM) {
-          const alertKey = `${dateStamp}_${slot.id}_${slot.start}`;
-          if (!state.notifiedKeys.includes(alertKey)) {
-            state.notifiedKeys.push(alertKey);
-            if (state.notifiedKeys.length > 200) {
-              state.notifiedKeys = state.notifiedKeys.slice(-200);
-            }
-            saveState();
-
-            if (state.notificationsEnabled && 'Notification' in window && Notification.permission === 'granted') {
-              try {
-                new Notification(`Time Block: ${slot.title}`, {
-                  body: `${format12h(slot.start)} – ${format12h(slot.end)} • ${slot.spaceName || 'General'}`
-                });
-              } catch (_) {}
-            }
-          }
-        }
-      });
-    }
-
-    function switchMainTab(tab) {
-      activeMainTab = tab;
-      document.getElementById('rundownSection').style.display = tab === 'rundown' ? 'grid' : 'none';
-      document.getElementById('breakdownSection').style.display = tab === 'breakdown' ? 'block' : 'none';
-      document.getElementById('tabRundownBtn').className = tab === 'rundown' ? 'small tab-active' : 'ghost small';
-      document.getElementById('tabBreakdownBtn').className = tab === 'breakdown' ? 'small tab-active' : 'ghost small';
-      if (tab === 'breakdown') {
-        renderBreakdownVisuals(' (Refreshed on tab open)');
-        renderHistoryLog();
-        renderWeeklyArchives();
-      }
-    }
-
-    function computeBreakdown(slotsMap = state.slots) {
-      let greenMins = 0, redMins = 0, grayMins = 0;
-      let greenCount = 0, redCount = 0, grayCount = 0;
-      const perDay = {};
-      const perSpace = {};
-
-      WEEKDAYS.forEach(d => {
-        let dGreen = 0, dRed = 0, dGray = 0;
-        (slotsMap[d.key] || []).forEach(slot => {
-          const mins = getSlotMinutes(slot);
-          const sp = slot.spaceName || slot.category || 'General';
-          if (!perSpace[sp]) perSpace[sp] = { greenMins: 0, redMins: 0, grayMins: 0, total: 0 };
-          perSpace[sp].total += mins;
-
-          if (slot.status === 'done') {
-            greenMins += mins;
-            greenCount += 1;
-            dGreen += mins;
-            perSpace[sp].greenMins += mins;
-          } else if (slot.status === 'wontdo') {
-            redMins += mins;
-            redCount += 1;
-            dRed += mins;
-            perSpace[sp].redMins += mins;
-          } else {
-            grayMins += mins;
-            grayCount += 1;
-            dGray += mins;
-            perSpace[sp].grayMins += mins;
-          }
-        });
-        perDay[d.key] = { greenMins: dGreen, redMins: dRed, grayMins: dGray, total: dGreen + dRed + dGray };
-      });
-
-      const totalMins = greenMins + redMins + grayMins;
-      return { greenMins, redMins, grayMins, greenCount, redCount, grayCount, totalMins, perDay, perSpace };
-    }
-
-    function buildWeekSnapshot(reason = 'Manual Snapshot') {
-      const breakdown = computeBreakdown(state.slots);
-      const now = new Date();
-      return {
-        id: 'wk_' + Date.now(),
-        createdAt: now.toISOString(),
-        label: `Week ending ${now.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}`,
-        reason,
-        breakdown,
-        historyEntries: state.history.slice(0, 120)
-      };
-    }
-
-    function archiveAndResetWeek(reason = 'Saturday 00:00 Auto-Review & Reset') {
-      const snapshot = buildWeekSnapshot(reason);
-      state.weeklyArchives.unshift(snapshot);
-
-      WEEKDAYS.forEach(d => {
-        state.slots[d.key] = (state.slots[d.key] || []).map(s => ({ ...s, status: 'pending', done: false, resolvedAt: null }));
-      });
-
-      state.activeCycleId = getCycleIdForDate(new Date());
-      state.lastAutoSatBoundary = getMostRecentSaturdayMidnight(new Date());
-      saveState();
-      return snapshot;
-    }
-
-    function checkSaturdayMidnightAutoCycle() {
-      const now = new Date();
-      const latestSatBoundary = getMostRecentSaturdayMidnight(now);
-      const currentCycle = getCycleIdForDate(now);
-
-      if (!state.lastAutoSatBoundary) {
-        state.lastAutoSatBoundary = latestSatBoundary;
-        state.activeCycleId = currentCycle;
-        saveState();
-        return null;
-      }
-
-      if (latestSatBoundary > state.lastAutoSatBoundary || state.activeCycleId !== currentCycle) {
-        const snap = archiveAndResetWeek('Passed Saturday 00:00 — Auto-archived & reset for new cycle');
-        const banner = document.getElementById('autoResetBanner');
-        document.getElementById('autoResetText').textContent =
-          `Passed Saturday 00:00: Archived "${snap.label}" (${snap.breakdown.greenMins}m Green, ${snap.breakdown.redMins}m Red, ${snap.breakdown.grayMins}m Gray) into Breakdown History and reset blocks for the new cycle.`;
-        banner.style.display = 'flex';
-        return snap;
-      }
-      return null;
-    }
-
-    function renderBreakdownVisuals(labelSuffix = '') {
-      const b = computeBreakdown(state.slots);
-      const total = b.totalMins || 1;
-      const gPct = (b.greenMins / total) * 100;
-      const rPct = (b.redMins / total) * 100;
-      const aPct = Math.max(0, 100 - gPct - rPct);
-
-      document.getElementById('segGreen').style.width = `${gPct}%`;
-      document.getElementById('segRed').style.width = `${rPct}%`;
-      document.getElementById('segGray').style.width = `${aPct}%`;
-
-      document.getElementById('statGreenMins').textContent = `${b.greenMins}m (${b.greenCount})`;
-      document.getElementById('statRedMins').textContent = `${b.redMins}m (${b.redCount})`;
-      document.getElementById('statGrayMins').textContent = `${b.grayMins}m (${b.grayCount})`;
-
-      const viz = document.getElementById('visualStyleContainer');
-      viz.innerHTML = '';
-
-      if (breakdownStyle === 'bars') {
-        const chart = document.createElement('div');
-        chart.className = 'day-bars';
-        const maxDay = Math.max(60, ...WEEKDAYS.map(d => b.perDay[d.key].total));
-
-        WEEKDAYS.forEach(d => {
-          const info = b.perDay[d.key];
-          const scale = (info.total / maxDay) * 88;
-          const gH = info.total ? (info.greenMins / info.total) * scale : 0;
-          const rH = info.total ? (info.redMins / info.total) * scale : 0;
-          const aH = info.total ? (info.grayMins / info.total) * scale : 0;
-
-          const col = document.createElement('div');
-          col.className = 'day-col-wrap';
-          col.innerHTML = `
-            <div class="day-col-stack" title="${d.full}: ${info.greenMins}m Done, ${info.redMins}m Won't Do, ${info.grayMins}m Unaccounted">
-              <div style="height:${gH}px; background:var(--green);"></div>
-              <div style="height:${rH}px; background:var(--red);"></div>
-              <div style="height:${aH}px; background:var(--gray);"></div>
-            </div>
-            <span class="day-col-lbl">${d.short}</span>
-          `;
-          chart.appendChild(col);
-        });
-        viz.appendChild(chart);
-      } else if (breakdownStyle === 'tiles') {
-        const grid = document.createElement('div');
-        grid.className = 'matrix-grid';
-
-        WEEKDAYS.forEach(d => {
-          const info = b.perDay[d.key];
-          const pctDone = info.total ? Math.round((info.greenMins / info.total) * 100) : 0;
-          const tile = document.createElement('div');
-          tile.className = 'matrix-tile';
-          tile.innerHTML = `
-            <div style="display:flex; justify-content:space-between; align-items:center; font-weight:800; font-size:0.88rem;">
-              <span>${d.full}</span>
-              <span class="badge-chip">${pctDone}% Green</span>
-            </div>
-            <div style="margin-top:8px; font-size:0.78rem; display:flex; flex-direction:column; gap:3px;">
-              <span style="color:var(--green); font-weight:700;">● Green Done: ${info.greenMins}m</span>
-              <span style="color:var(--red); font-weight:700;">● Red Won't Do: ${info.redMins}m</span>
-              <span style="color:#475569; font-weight:700;">● Gray Unaccounted: ${info.grayMins}m</span>
-            </div>
-          `;
-          grid.appendChild(tile);
-        });
-        viz.appendChild(grid);
-      } else if (breakdownStyle === 'spaces') {
-        const keys = Object.keys(b.perSpace);
-        if (!keys.length) {
-          viz.innerHTML = '<p class="sub">No space minutes recorded yet.</p>';
-        } else {
-          keys.forEach(sp => {
-            const spInfo = b.perSpace[sp];
-            const spTotal = spInfo.total || 1;
-            const sg = (spInfo.greenMins / spTotal) * 100;
-            const sr = (spInfo.redMins / spTotal) * 100;
-            const sa = Math.max(0, 100 - sg - sr);
-
-            const row = document.createElement('div');
-            row.className = 'area-row';
-            row.innerHTML = `
-              <div style="display:flex; justify-content:space-between; font-weight:700; font-size:0.86rem; margin-bottom:6px;">
-                <span>${sp}</span>
-                <span>${spInfo.greenMins}m Green • ${spInfo.redMins}m Red • ${spInfo.grayMins}m Gray (${spInfo.total}m total)</span>
-              </div>
-              <div class="stacked-bar" style="height:12px; margin-bottom:0;">
-                <div class="bar-seg-green" style="width:${sg}%;"></div>
-                <div class="bar-seg-red" style="width:${sr}%;"></div>
-                <div class="bar-seg-gray" style="width:${sa}%;"></div>
-              </div>
-            `;
-            viz.appendChild(row);
-          });
-        }
-      }
-
-      const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      document.getElementById('reviewGeneratedMeta').textContent =
-        `Last generated at ${nowStr}${labelSuffix} • Total scheduled: ${b.totalMins}m`;
-    }
-
-    function downloadJsonFile(filename, payload) {
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function renderWeeklyArchives() {
-      const wrap = document.getElementById('weeklyArchivesList');
-      document.getElementById('archiveCount').textContent = `${state.weeklyArchives.length} week${state.weeklyArchives.length === 1 ? '' : 's'}`;
-      wrap.innerHTML = '';
-
-      if (!state.weeklyArchives.length) {
-        wrap.innerHTML = '<p class="sub">No archived weeks yet. Past weeks are saved here automatically after Saturday 00:00 (or when you click Archive &amp; Reset Week).</p>';
-        return;
-      }
-
-      state.weeklyArchives.forEach((wk, idx) => {
-        const row = document.createElement('div');
-        row.className = 'archive-card';
-        const bd = wk.breakdown || { greenMins: 0, redMins: 0, grayMins: 0 };
-
-        const info = document.createElement('div');
-        info.innerHTML = `
-          <div style="font-weight:700; font-size:0.88rem;">${wk.label || `Archived Week #${idx + 1}`}</div>
-          <div class="sub" style="margin-top:2px;">
-            <span style="color:var(--green); font-weight:700;">Green: ${bd.greenMins}m</span> •
-            <span style="color:var(--red); font-weight:700;">Red: ${bd.redMins}m</span> •
-            <span style="color:#475569; font-weight:700;">Gray: ${bd.grayMins}m</span>
-          </div>
-        `;
-
-        const dlBtn = document.createElement('button');
-        dlBtn.type = 'button';
-        dlBtn.className = 'ghost small';
-        dlBtn.textContent = 'Download JSON';
-        dlBtn.onclick = () => downloadJsonFile(`week-breakdown-${wk.id}.json`, wk);
-
-        row.appendChild(info);
-        row.appendChild(dlBtn);
-        wrap.appendChild(row);
-      });
-    }
-
-    function renderHistoryLog() {
-      const list = document.getElementById('historyLogList');
-      document.getElementById('historyCount').textContent = `${state.history.length} entries`;
-      list.innerHTML = '';
-
-      if (!state.history.length) {
-        list.innerHTML = '<p class="sub">Tick ✓ (Done) or ✕ (Won\'t Do) on any time block to log it to history.</p>';
-        return;
-      }
-
-      state.history.slice(0, 80).forEach(entry => {
-        const div = document.createElement('div');
-        div.className = 'log-item';
-        const isDone = entry.outcome === 'done';
-        const badgeClass = isDone ? 'done' : 'wontdo';
-        const badgeText = isDone ? `✓ DONE (${entry.minutes}m)` : `✕ WON'T DO (${entry.minutes}m)`;
-
-        div.innerHTML = `
-          <div>
-            <strong>${entry.title}</strong>
-            <div class="sub">${entry.dayLabel} • ${entry.timeLabel} • ${entry.spaceName}</div>
-          </div>
-          <span class="state-pill ${badgeClass}">${badgeText}</span>
-        `;
-        list.appendChild(div);
-      });
-    }
-
-    function updateClockBanner() {
-      const now = new Date();
-      const todayObj = WEEKDAYS.find(w => w.key === todayKey) || WEEKDAYS[1];
-      const formattedTime = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      const formattedDate = now.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
-      document.getElementById('liveClockLine').textContent =
-        `${formattedDate} • ${formattedTime} • Today is ${todayObj.full}`;
-    }
-
-    function renderDaysStrip() {
-      const grid = document.getElementById('daysGrid');
-      grid.innerHTML = '';
-
-      WEEKDAYS.forEach((day) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'day-box';
-        if (day.key === todayKey) btn.classList.add('is-today-filled');
-        if (day.key === selectedDayKey) btn.classList.add('is-selected');
-
-        const count = (state.slots[day.key] || []).length;
-        btn.innerHTML = `
-          <span class="d-short">${day.short}</span>
-          <span class="d-sub">${day.key === todayKey ? 'TODAY' : `${count} block${count === 1 ? '' : 's'}`}</span>
-        `;
-        btn.onclick = () => {
-          selectedDayKey = day.key;
-          renderAll();
-        };
-        grid.appendChild(btn);
-      });
-
-      const activeObj = WEEKDAYS.find(w => w.key === selectedDayKey) || WEEKDAYS[1];
-      const todayObj = WEEKDAYS.find(w => w.key === todayKey) || WEEKDAYS[1];
-      document.getElementById('activeDayIndicator').textContent =
-        selectedDayKey === todayKey ? `Showing Today: ${activeObj.full}` : `Viewing ${activeObj.full} (Today: ${todayObj.full})`;
-    }
-
-    function renderCategorySelect() {
-      const sel = document.getElementById('slotCategory');
-      const prevVal = sel.value;
-      const options = [
-        { value: 'academics', label: 'Academics' },
-        { value: 'ministry', label: 'Ministry' },
-        { value: 'personal', label: 'Personal' },
-        { value: 'break', label: 'Break / Buffer' },
-        ...state.customSpaces.map(sp => ({ value: `custom:${sp}`, label: `Space: ${sp}` }))
-      ];
-      sel.innerHTML = options.map(o => `<option value="${o.value}">${o.label}</option>`).join('');
-      if ([...sel.options].some(o => o.value === prevVal)) {
-        sel.value = prevVal;
-      }
-    }
-
-    function renderSpaces() {
-      const pills = document.getElementById('spacePills');
-      const baseSpaces = ['All', 'Academics', 'Ministry', 'Personal', 'Breaks', ...state.customSpaces];
-      pills.innerHTML = '';
-
-      baseSpaces.forEach((sp) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'pill' + (activeSpace === sp ? ' active' : '');
-        btn.textContent = sp;
-        btn.onclick = () => {
-          activeSpace = sp;
-          renderTimeline();
-          renderSpaces();
-        };
-        pills.appendChild(btn);
-      });
-
-      renderCategorySelect();
-    }
-
-    function matchesSpace(slot) {
-      if (activeSpace === 'All') return true;
-      if (activeSpace === 'Academics') return slot.category === 'academics';
-      if (activeSpace === 'Ministry') return slot.category === 'ministry';
-      if (activeSpace === 'Personal') return slot.category === 'personal';
-      if (activeSpace === 'Breaks') return slot.category === 'break';
-      return (slot.spaceName || '').toLowerCase() === activeSpace.toLowerCase();
-    }
-
-    function recordSlotOutcome(slot, outcome) {
-      const dayObj = WEEKDAYS.find(w => w.key === selectedDayKey) || WEEKDAYS[1];
-      slot.status = outcome;
-      slot.done = outcome === 'done';
-      slot.resolvedAt = Date.now();
-
-      state.history.unshift({
-        id: 'hist_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        timestamp: new Date().toISOString(),
-        dayKey: selectedDayKey,
-        dayLabel: dayObj.full,
-        timeLabel: `${format12h(slot.start)} – ${format12h(slot.end)}`,
-        minutes: getSlotMinutes(slot),
-        title: slot.title,
-        spaceName: slot.spaceName || slot.category || 'General',
-        outcome
-      });
-
-      saveState();
-      renderTimeline();
-      renderHistoryLog();
-    }
-
-    function resetSlotToUntouched(slot) {
-      slot.status = 'pending';
-      slot.done = false;
-      slot.resolvedAt = null;
-      saveState();
-      renderTimeline();
-      renderHistoryLog();
-    }
-
-    function renderTimeline() {
-      const dayObj = WEEKDAYS.find(w => w.key === selectedDayKey) || WEEKDAYS[1];
-      const freeNotice = document.getElementById('freeDayNotice');
-      freeNotice.innerHTML = selectedDayKey === 'thu'
-        ? '<div class="free-banner">Thursday — FREE DAY from scheduled 300L lectures. Use your minute blocks below for study, ministry, or personal tasks.</div>'
-        : '';
-
-      const rawSlots = [...(state.slots[selectedDayKey] || [])].sort((a, b) => {
-        const aResolved = (a.status === 'done' || a.status === 'wontdo') ? 1 : 0;
-        const bResolved = (b.status === 'done' || b.status === 'wontdo') ? 1 : 0;
-        if (aResolved !== bResolved) return aResolved - bResolved;
-        if (aResolved === 1 && bResolved === 1) {
-          return (a.resolvedAt || 0) - (b.resolvedAt || 0);
-        }
-        return timeToMinutes(a.start) - timeToMinutes(b.start);
-      });
-
-      const filtered = rawSlots.filter(matchesSpace);
-
-      document.getElementById('rundownHeading').textContent = `${dayObj.full} Rundown`;
-      document.getElementById('rundownSummary').textContent =
-        `${filtered.length} block${filtered.length === 1 ? '' : 's'} • Active on top, resolved below`;
-
-      const container = document.getElementById('timelineContainer');
-      container.innerHTML = '';
-
-      if (!filtered.length) {
-        container.innerHTML = '<p class="sub">No blocks in this space for this day yet. Add one below.</p>';
-        return;
-      }
-
-      filtered.forEach((slot) => {
-        const row = document.createElement('div');
-        row.className = `slot-row cat-${slot.category || 'personal'}`;
-        if (slot.status === 'done') row.classList.add('status-done');
-        if (slot.status === 'wontdo') row.classList.add('status-wontdo');
-
-        const timeCol = document.createElement('div');
-        timeCol.className = 'slot-time';
-        timeCol.innerHTML = `
-          <span class="slot-range">${format12h(slot.start)} – ${format12h(slot.end)}</span>
-          <span class="slot-dur">${formatDuration(slot.start, slot.end)}</span>
-        `;
-
-        const bodyCol = document.createElement('div');
-        bodyCol.className = 'slot-body';
-
-        const stateBadge = slot.status === 'done'
-          ? '<span class="state-pill done">✓ Done</span>'
-          : slot.status === 'wontdo'
-            ? '<span class="state-pill wontdo">✕ Won\'t Do</span>'
-            : '<span class="state-pill unacc">Unaccounted</span>';
-
-        const left = document.createElement('div');
-        left.innerHTML = `
-          <div class="slot-title">${slot.title}</div>
-          <div class="slot-meta">
-            <span class="tag ${slot.category || 'personal'}">${slot.spaceName || slot.category || 'General'}</span>
-            ${stateBadge}
-            ${slot.note ? `<span class="slot-note">${slot.note}</span>` : ''}
-          </div>
-        `;
-
-        const actions = document.createElement('div');
-        actions.className = 'slot-actions';
-
-        const doneBtn = document.createElement('button');
-        doneBtn.type = 'button';
-        doneBtn.className = 'ghost small btn-done' + (slot.status === 'done' ? ' is-selected' : '');
-        doneBtn.textContent = '✓';
-        doneBtn.title = 'Mark Done & move down';
-        doneBtn.onclick = () => recordSlotOutcome(slot, 'done');
-
-        const wontDoBtn = document.createElement('button');
-        wontDoBtn.type = 'button';
-        wontDoBtn.className = 'ghost small btn-wontdo' + (slot.status === 'wontdo' ? ' is-selected' : '');
-        wontDoBtn.textContent = '✕';
-        wontDoBtn.title = 'Mark Won\'t Do & move down';
-        wontDoBtn.onclick = () => recordSlotOutcome(slot, 'wontdo');
-
-        actions.appendChild(doneBtn);
-        actions.appendChild(wontDoBtn);
-
-        if (slot.status === 'done' || slot.status === 'wontdo') {
-          const resetBtn = document.createElement('button');
-          resetBtn.type = 'button';
-          resetBtn.className = 'ghost small';
-          resetBtn.textContent = '↺ Reset';
-          resetBtn.title = 'Return block back to untouched / unaccounted';
-          resetBtn.onclick = () => resetSlotToUntouched(slot);
-          actions.appendChild(resetBtn);
-        }
-
-        bodyCol.appendChild(left);
-        bodyCol.appendChild(actions);
-
-        row.appendChild(timeCol);
-        row.appendChild(bodyCol);
-        container.appendChild(row);
-      });
-    }
-
-    function renderCaptures() {
-      const list = document.getElementById('captureList');
-      const openItems = state.captures.filter(c => !c.done);
-      document.getElementById('captureCount').textContent = `${openItems.length} open`;
-      list.innerHTML = '';
-
-      if (!state.captures.length) {
-        list.innerHTML = '<p class="sub">No quick notes or tasks yet.</p>';
-        return;
-      }
-
-      state.captures.forEach((item) => {
-        const div = document.createElement('div');
-        div.className = 'capture-item';
-        div.style.opacity = item.done ? '0.55' : '1';
-
-        const left = document.createElement('div');
-        left.innerHTML = `<div style="font-size:0.86rem; font-weight:600; ${item.done ? 'text-decoration:line-through;' : ''}">${item.text}</div>`;
-
-        const btns = document.createElement('div');
-        btns.style.display = 'flex';
-        btns.style.gap = '4px';
-
-        const doneBtn = document.createElement('button');
-        doneBtn.type = 'button';
-        doneBtn.className = 'ghost small';
-        doneBtn.textContent = item.done ? 'Undo' : '✓';
-        doneBtn.onclick = () => {
-          item.done = !item.done;
-          saveState();
-          renderCaptures();
-        };
-
-        const rmBtn = document.createElement('button');
-        rmBtn.type = 'button';
-        rmBtn.className = 'ghost small';
-        rmBtn.textContent = '×';
-        rmBtn.onclick = () => {
-          state.captures = state.captures.filter(c => c.id !== item.id);
-          saveState();
-          renderCaptures();
-        };
-
-        btns.appendChild(doneBtn);
-        btns.appendChild(rmBtn);
-        div.appendChild(left);
-        div.appendChild(btns);
-        list.appendChild(div);
-      });
-    }
-
-    function showSpaceFeedback(msg) {
-      const el = document.getElementById('spaceStatus');
-      el.textContent = msg;
-      clearTimeout(showSpaceFeedback._t);
-      showSpaceFeedback._t = setTimeout(() => { el.textContent = ''; }, 2400);
-    }
-
-    function setBreakdownStyle(style) {
-      breakdownStyle = style;
-      document.getElementById('styleBarsBtn').className = style === 'bars' ? 'ghost small tab-active' : 'ghost small';
-      document.getElementById('styleTilesBtn').className = style === 'tiles' ? 'ghost small tab-active' : 'ghost small';
-      document.getElementById('styleSpacesBtn').className = style === 'spaces' ? 'ghost small tab-active' : 'ghost small';
-      renderBreakdownVisuals();
-    }
-
-    document.getElementById('tabRundownBtn').addEventListener('click', () => switchMainTab('rundown'));
-    document.getElementById('tabBreakdownBtn').addEventListener('click', () => switchMainTab('breakdown'));
-    document.getElementById('styleBarsBtn').addEventListener('click', () => setBreakdownStyle('bars'));
-    document.getElementById('styleTilesBtn').addEventListener('click', () => setBreakdownStyle('tiles'));
-    document.getElementById('styleSpacesBtn').addEventListener('click', () => setBreakdownStyle('spaces'));
-    document.getElementById('notifyBtn').addEventListener('click', toggleNotifications);
-
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-    });
-
-    document.getElementById('installBtn').addEventListener('click', async () => {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
-        return;
-      }
-      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-      if (isIOS) {
-        showInstallOrNotice('On iPhone/iPad (Safari): tap Share (box with arrow) → "Add to Home Screen" to install Life & Everything Hub.');
-      } else {
-        showInstallOrNotice('To install: open your browser menu (⋮ or ...) and select "Install app" or "Add to Home screen" (ensure manifest.json and sw.js are in your repo root).');
-      }
-    });
-
-    document.getElementById('closeInstallGuideBtn').addEventListener('click', () => {
-      document.getElementById('installGuideBox').style.display = 'none';
-    });
-
-    document.getElementById('dismissBannerBtn').addEventListener('click', () => {
-      document.getElementById('autoResetBanner').style.display = 'none';
-    });
-
-    document.getElementById('jumpTodayBtn').addEventListener('click', () => {
-      selectedDayKey = todayKey;
-      switchMainTab('rundown');
-      renderAll();
-    });
-
-    document.getElementById('generateReviewBtn').addEventListener('click', () => {
-      renderBreakdownVisuals(' (Generated)');
-    });
-
-    document.getElementById('archiveResetNowBtn').addEventListener('click', () => {
-      archiveAndResetWeek('Manual Archive & Reset');
-      renderAll();
-      renderBreakdownVisuals(' (Archived & Reset)');
-    });
-
-    function handleAddSpace() {
-      const inp = document.getElementById('newSpaceInput');
-      const val = inp.value.trim();
-      if (!val) {
-        inp.focus();
-        showSpaceFeedback('Type a space name first');
-        return;
-      }
-      const exists = state.customSpaces.some(s => s.toLowerCase() === val.toLowerCase());
-      if (!exists) {
-        state.customSpaces.push(val);
-        saveState();
-        showSpaceFeedback(`Added "${val}"`);
-      } else {
-        showSpaceFeedback(`"${val}" already exists`);
-      }
-      activeSpace = val;
-      inp.value = '';
-      renderSpaces();
-      renderTimeline();
-    }
-
-    document.getElementById('addSpaceBtn').addEventListener('click', handleAddSpace);
-    document.getElementById('newSpaceInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        handleAddSpace();
-      }
-    });
-
-    document.getElementById('addSlotForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const start = document.getElementById('slotStart').value;
-      const end = document.getElementById('slotEnd').value;
-      const rawCat = document.getElementById('slotCategory').value;
-      const title = document.getElementById('slotTitle').value.trim();
-      const noteInput = document.getElementById('slotCustomSpace').value.trim();
-      if (!title || !start || !end) return;
-
-      let category = rawCat;
-      let spaceName = '';
-      if (rawCat.startsWith('custom:')) {
-        category = 'custom';
-        spaceName = rawCat.slice('custom:'.length);
-      } else if (rawCat === 'academics') {
-        spaceName = 'Academics';
-      } else if (rawCat === 'ministry') {
-        spaceName = 'Ministry';
-      } else if (rawCat === 'break') {
-        spaceName = 'Break';
-      } else {
-        spaceName = 'Personal';
-      }
-
-      state.slots[selectedDayKey] = state.slots[selectedDayKey] || [];
-      state.slots[selectedDayKey].push({
-        id: 'slot_' + Date.now(),
-        start,
-        end,
-        title,
-        category,
-        spaceName,
-        note: noteInput || formatDuration(start, end),
-        status: 'pending'
-      });
-
-      saveState();
-      document.getElementById('slotTitle').value = '';
-      document.getElementById('slotCustomSpace').value = '';
-      renderDaysStrip();
-      renderTimeline();
-      renderBreakdownVisuals();
-    });
-
-    document.getElementById('captureForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const inp = document.getElementById('captureInput');
-      const text = inp.value.trim();
-      if (!text) return;
-      state.captures.unshift({
-        id: 'cap_' + Date.now(),
-        text,
-        createdAt: Date.now(),
-        done: false
-      });
-      inp.value = '';
-      saveState();
-      renderCaptures();
-    });
-
-    document.getElementById('exportBtn').addEventListener('click', () => {
-      downloadJsonFile('life-everything-hub-full-backup.json', state);
-    });
-
-    document.getElementById('importBtn').addEventListener('click', () => {
-      document.getElementById('importFile').click();
-    });
-
-    document.getElementById('importFile').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (parsed && parsed.slots) {
-            state = { ...DEFAULT_STATE, ...parsed };
-            saveState();
-            renderAll();
-            renderBreakdownVisuals(' (Imported)');
-          }
-        } catch (_) {}
-      };
-      reader.readAsText(file);
-    });
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
-
-    function renderAll() {
-      updateClockBanner();
-      renderNotifyButton();
-      renderDaysStrip();
-      renderSpaces();
-      renderTimeline();
-      renderHistoryLog();
-      renderWeeklyArchives();
-      renderCaptures();
-    }
-
-    checkSaturdayMidnightAutoCycle();
-    renderAll();
-    renderBreakdownVisuals();
-    checkScheduledBlockNotifications();
-    setInterval(() => {
-      updateClockBanner();
-      checkScheduledBlockNotifications();
-    }, 30000);
-  </script>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Weekly Schedule (WAT)</title>
+<meta name="claude:search" content="Interactive weekly planner in West Africa Time with time running left to right across the top, one row per day in 30-minute slots, and a fit-to-screen or wide view. Pre-loaded with prayer rhythm, 300-level timetable, weekend anchors and five daily 30-minute development floors. Add, edit, move, duplicate and mark blocks done; export or import JSON. Looks like a clean calendar or time-blocking app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f5f6f8;--sf:#fff;--tx:#1a1f2b;--mu:#667085;--ln:#eceef2;--ln2:#d5d9e0;--ac:#2f5bea;--bgL:91%;--fgL:22%;color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151b;--sf:#1b1f28;--tx:#e8eaf0;--mu:#97a0b1;--ln:#262b36;--ln2:#363c4a;--ac:#7c9bff;--bgL:24%;--fgL:90%;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12151b;--sf:#1b1f28;--tx:#e8eaf0;--mu:#97a0b1;--ln:#262b36;--ln2:#363c4a;--ac:#7c9bff;--bgL:24%;--fgL:90%;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1800px;margin:0 auto;padding:10px 14px}
+h1{font-size:20px;margin:0}.sub{color:var(--mu);font-size:12px}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button,select,input[type=text]{font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--ln2);border-radius:8px;padding:6px 10px}
+button{cursor:pointer}button:hover{border-color:var(--ac)}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+button.dng{color:#d92d20}
+.panel{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:10px;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;font-size:12px;border:1px solid var(--ln2);background:var(--sf);cursor:pointer}
+.chip i{width:9px;height:9px;border-radius:50%;background:hsl(var(--h) var(--s,70%) 50%)}
+.chip.on{outline:2px solid var(--ac)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px}
+.dchip{border:1px solid var(--ln);border-radius:8px;padding:5px 7px;font-size:12px;text-align:center}
+.dchip.today{border-color:var(--ac)}
+.dots{display:flex;gap:3px;justify-content:center;margin-top:3px}
+.dot{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ln2)}
+.dot.p{border-color:hsl(var(--h) 65% 50%)}.dot.d{background:hsl(var(--h) 65% 50%);border-color:hsl(var(--h) 65% 50%)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+.card{border:1px solid var(--ln);border-left:4px solid hsl(var(--h) 65% 50%);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:3px}
+.card b{font-size:13px}.card small{color:var(--mu);font-size:11.5px}
+.gw{background:var(--sf);border:1px solid var(--ln);border-radius:12px;overflow:auto}
+.hg{position:relative}
+.hh,.hr{display:flex}
+.hh{position:sticky;top:0;z-index:6;background:var(--sf);border-bottom:1px solid var(--ln2)}
+.hl{flex:0 0 74px;position:sticky;left:0;z-index:5;background:var(--sf);padding:4px 8px;font-weight:600;border-right:1px solid var(--ln2);border-bottom:1px solid var(--ln);display:flex;flex-direction:column;justify-content:center}
+.hh .hl{border-bottom:0}
+.hl small{font-weight:400;color:var(--mu);font-size:11px}.hl.today{color:var(--ac)}
+.ht{flex:0 0 auto;font-size:11px;font-weight:500;color:var(--mu);padding:5px 0 5px 4px;border-left:1px solid var(--ln2);white-space:nowrap;overflow:hidden}
+.hc{position:relative;flex:0 0 auto;border-bottom:1px solid var(--ln);background-image:linear-gradient(to right,var(--ln2) 1px,transparent 1px),linear-gradient(to right,var(--ln) 1px,transparent 1px);background-size:calc(var(--cw)*2) 100%,var(--cw) 100%}
+.hc.today{background-color:color-mix(in srgb,var(--ac) 5%,transparent)}
+.blk{position:absolute;overflow:hidden;padding:3px 4px;border-radius:6px;font-size:11px;line-height:1.25;cursor:pointer;background:hsl(var(--h) var(--s,75%) var(--bgL));color:hsl(var(--h) 45% var(--fgL));border-left:3px solid hsl(var(--h) 65% 50%);transition:opacity .15s}
+.blk.k{background:#1c1f26;color:#f3f4f6;border-left-color:#9aa3b5;box-shadow:inset 0 0 0 1px #3a4152}
+.blk.sel{outline:2px solid var(--ac);z-index:4}
+.zone{position:absolute;top:0;height:13px;z-index:3;pointer-events:none;background:hsl(215 20% 55% / .3);color:var(--tx);font-size:9px;letter-spacing:.08em;padding-left:4px;text-transform:uppercase;overflow:hidden;line-height:13px;border-radius:3px;white-space:nowrap}
+.blk.done{opacity:.6}.blk.dim{opacity:.15}
+.blk b{font-weight:600;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word}
+.blk span{display:block;opacity:.8;font-size:10px;white-space:nowrap}
+.cd{display:flex;flex-direction:column;padding:9px 6px 4px;border-left:0}
+.cd i{position:absolute;top:0;height:5px;border-radius:0 0 3px 3px;background:hsl(var(--h) 65% 50%)}
+.cd.k i{background:#9aa3b5}
+.cd p{margin:2px 0 0;font-size:10.5px;opacity:.85;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word}
+.cd span{margin-top:auto;padding-top:2px;white-space:normal;line-height:1.2}
+.cd.vt{padding:9px 3px 4px}
+.cd.nw{padding:9px 4px 4px}
+.cd.nw b{font-size:10px;letter-spacing:-.01em}
+.cd.vt b{writing-mode:vertical-rl;display:block;max-height:calc(100% - 4px);line-height:1.2}
+.cd.vt span{display:none}
+#tip{position:fixed;z-index:60;pointer-events:none;max-width:360px;background:var(--sf);color:var(--tx);border:1px solid var(--ln2);border-left:4px solid var(--tc,var(--ac));border-radius:10px;padding:9px 12px;box-shadow:0 8px 24px rgba(0,0,0,.2);opacity:0;transition:opacity .1s}
+#tip.on{opacity:1}#tip b{display:block;font-size:14px;margin-bottom:3px}#tip small{display:block;color:var(--mu);font-size:12px;line-height:1.5}
+#info{min-height:34px;margin-top:8px;padding:7px 10px;border:1px solid var(--ln);border-radius:10px;background:var(--sf);font-size:13px}
+#info small{color:var(--mu)}
+.lg{display:flex;flex-wrap:wrap;gap:8px 16px;margin:8px 0 0;padding:9px 12px;font-size:12px}
+.lg span{display:inline-flex;align-items:center;gap:7px}
+.lg i{flex:0 0 auto;width:20px;height:13px;border-radius:3px;border-left:4px solid hsl(var(--h) 65% 50%);background:hsl(var(--h) var(--s,75%) var(--bgL))}
+.lg i.k{background:#1c1f26;border-left-color:#9aa3b5;box-shadow:inset 0 0 0 1px #4a5266}
+.lg i.zn{background:hsl(215 20% 55% / .3);border-left:0}
+dialog{border:1px solid var(--ln2);border-radius:14px;background:var(--sf);color:var(--tx);padding:16px;width:min(440px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.fr{display:grid;grid-template-columns:90px 1fr;gap:6px 8px;align-items:center;margin:8px 0}
+.fr input[type=text],.fr select{width:100%}
+textarea{width:100%;height:260px;font:12px/1.4 ui-monospace,Menlo,monospace;background:var(--bg);color:var(--tx);border:1px solid var(--ln2);border-radius:8px;padding:8px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-top:10px}
+.err{color:#d92d20;font-size:12px;min-height:16px}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+#toast.on{opacity:1}
+#bd{max-height:88vh;overflow:auto}
+.bd-top{border-left:5px solid hsl(var(--h) 65% 50%);padding-left:10px}
+.bd-top b{font-size:16px;display:block}.bd-top small{display:block;color:var(--mu);font-size:12px;margin-top:2px}
+.bd-do{margin:10px 0 0;font-size:14px}
+.bd-sec{margin:14px 0 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
+.nr{display:flex;gap:8px;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--ln);font-size:13px}
+.nr i{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:hsl(var(--h) 65% 50%)}
+.nr small{margin-left:auto;padding-left:8px;color:var(--mu);white-space:nowrap;font-size:12px}
+:root{--rdv:#d92d20}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--rdv:#f97066}}
+:root[data-theme="dark"]{--rdv:#f97066}
+.rd{color:var(--rdv)}.rdl{border-top:2px solid var(--rdv)}
+.av{margin:4px 0 0;padding-left:18px;font-size:13px}.av li{margin:3px 0}
+@media(max-width:640px){.days{grid-template-columns:repeat(7,minmax(46px,1fr));overflow-x:auto}}
+</style></head>
+<body><div class="wrap">
+<div class="top">
+ <div><h1>Weekly Schedule</h1><div class="sub">WAT · Africa/Lagos · 30-minute slots · autosaved in this browser</div></div>
+ <div class="tools">
+  <select id="fday" title="Filter by day"></select>
+  <button id="b24">Show 24h</button><button id="bfit">Wide view</button>
+  <button class="pri" id="badd" style="display:none">+ Add block</button>
+  <button id="bexp">Export JSON</button><button id="bimp">Import JSON</button>
+  <button id="bref">↻ Refresh</button><button class="dng" id="brst">Reset to Default Schedule</button>
+ </div>
+</div>
+<div class="panel" style="display:none">
+ <div class="chips" id="legend" style="display:none"></div>
+ <div class="days" id="dstat"></div>
+</div>
+<div class="panel" style="display:none"><div class="sub" style="margin-bottom:6px">Core development areas · 30 minutes is the daily floor, not the ceiling · Learn → Practise → Apply → Produce → Review · quick-add targets <b id="qtarget"></b></div><div class="cards" id="cards"></div></div>
+<div class="gw"><div class="hg" id="grid"></div></div><div id="info"><small>Hover any block for its full details, or click it to pin the details here.</small></div>
+<div id="lg" class="panel lg"></div>
+</div>
+
+<dialog id="dlg">
+ <b id="dt" style="font-size:16px">Block</b>
+ <div class="fr"><label>Title</label><input type="text" id="f_t">
+  <label>Category</label><select id="f_c"></select>
+  <label>Day</label><select id="f_d"></select>
+  <label>Start</label><select id="f_s"></select>
+  <label>End</label><select id="f_e"></select>
+  <label>Tag</label><select id="f_g"><option value="anchor">Confirmed Anchor</option><option value="floor">30m Daily Floor</option><option value="buffer">Buffer / Open</option></select>
+  <label>Status</label><select id="f_st"><option>Planned</option><option>Done</option></select>
+  <label>Proposed</label><label><input type="checkbox" id="f_p"> Proposed / Editable</label></div>
+ <div class="err" id="ferr"></div>
+ <div class="btns"><button class="dng" id="fdel">Delete</button><button id="fdup">Duplicate</button><button id="fcan">Cancel</button><button class="pri" id="fsave">Save</button></div>
+</dialog>
+
+<dialog id="iod">
+ <b id="iot" style="font-size:16px">JSON</b>
+ <div class="sub" id="ioh" style="margin:6px 0"></div>
+ <textarea id="iota" spellcheck="false"></textarea>
+ <div class="err" id="ioerr"></div>
+ <div class="btns"><button id="iocopy">Copy</button><button class="pri" id="ioapply">Apply import</button><button id="ioclose">Close</button></div>
+</dialog>
+<dialog id="bd">
+ <div id="bdh" class="bd-top"></div>
+ <div id="bdb"></div>
+ <div class="btns"><button class="pri" id="bdx" tabindex="-1">Close</button></div>
+</dialog>
+<div id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const KEY="wat-weekly-schedule-v1";
+const DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const FULLD=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const CATS={ministry:["Ministry & Prayer",145,55],class:["Classes",220,10,1],church:["Church & CBS",145,55],spiritual:["Spiritual Depth",145,55],academic:["Academic Development",220,10,1],leader:["Leadership & People",275,55],skills:["Skills, Creativity & Tech",215,80],finance:["Financial Growth",45,85],buffer:["Buffer / Meals / Transit",215,10]};
+const CORE=["spiritual","academic","leader","skills","finance"];
+const TAGS=["anchor","floor","buffer"];
+const FT={spiritual:"Spiritual Depth: fellowship, Bible study, meditation & prayer (30+ min, protected)",academic:"Academic: active math/CS problem-solving",leader:"Leadership: mentoring, check-ins, CIDS & application",skills:"Skills & Tech: Version 1 output (AI, design, video, Jaiy.writes / Perspective)",finance:"Financial Growth: Wealth Plan, finance study, sales, repair execution"};
+let blocks=[],fCat=null,fDay="3",full=false,edId=null,rst=false,fit=true,selId=null,CW=40,rz;
+const uid=()=>Math.random().toString(36).slice(2,9);
+const tm=s=>{const[a,b]=s.split(":");return +a*60+ +b};
+const fmt=m=>{const h=Math.floor(m/60)%24,mm=m%60;return((h%12)||12)+":"+String(mm).padStart(2,"0")+" "+(h<12?"AM":"PM")};
+const hrs=m=>(+(m/60).toFixed(1))+"h";
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const todayIdx=()=>new Date(new Date().toLocaleString("en-US",{timeZone:"Africa/Lagos"})).getDay();
+
+function seed(){
+ const S=[];const add=(d,a,b,t,c,g,p)=>S.push({id:uid(),day:d,start:tm(a),end:tm(b),title:t,cat:c,tag:g,status:"Planned",prop:!!p});
+ for(let d=0;d<7;d++){
+  if(d==0||d==6){add(d,"5:00","7:00","Morning Prayer Block","ministry","anchor");continue}
+  add(d,"5:00","6:00","Leaders Prayer","ministry","anchor");
+  add(d,"6:00","7:00",d==1?"Morning Dew / Prayer":d==5?"Prophetic Hour / Prayer":"Empowerment Hour / Prayer","ministry","anchor");
+ }
+ [["1|8:00|10:00|CSC 309"],["1|10:00|12:00|MTH 304"],["2|10:00|12:00|MTH 307"],["3|8:00|10:00|MTH 300"],["3|10:00|12:00|MTH 303"],["5|10:00|12:00|MTH 301"]].forEach(r=>{const[d,a,b,t]=r[0].split("|");add(+d,a,b,t,"class","anchor")});
+ add(3,"14:00","16:00","Physical CBS (starts ~2:00, ends ~4:00)","church","anchor");
+ add(6,"20:00","21:00","Online CBS","church","anchor");
+ add(0,"16:00","17:30","Word Experience (until ~5:30 PM)","church","anchor");
+ add(0,"7:00","9:00","Message & Meditation: listen, pause, meditate","spiritual","anchor");
+ add(0,"9:00","9:30","Break (30 min)","buffer","buffer");
+ add(0,"9:30","10:30","Catch up on videos: Alex Omozi, Lila Omozi, downloaded videos","leader","anchor");
+ add(0,"12:00","14:00","Reading","skills","anchor");
+ add(0,"14:00","14:30","Lunch / Rest","buffer","buffer");
+ add(0,"14:30","15:30","Leadership session: John Maxwell playlist or a leadership book, then reflect on ministry and what to implement","leader","floor");
+ add(0,"15:30","16:00","Follow up with my guys: Word Experience starts at 4:00, remind them and confirm who is coming","leader","floor");
+ add(0,"17:30","18:00","Follow up with disciples: how was the session","leader","floor");
+ add(0,"18:00","18:30","Dinner","buffer","buffer");
+ add(0,"18:00","19:30","Financial Growth","finance","floor");
+ add(0,"20:00","21:00","AI Training Class","skills","anchor");
+ add(1,"7:00","8:00","Prepare for school and get there: listen to a message or instrumental, or pray quietly","buffer","buffer");
+ add(1,"12:00","12:30","Catch up: finish class notes, chats & follow-ups with friends","buffer","buffer");
+ add(1,"12:30","13:30","School catch-up: review today’s notes, check assignments","academic","floor");
+ add(1,"13:30","14:00","Growth Plan: book reading, Bible reading or meditation","spiritual","floor");
+ add(1,"14:00","15:00","Skills & Tech: AI, design, video, or a quick post for the WhatsApp channel","skills","floor");
+ add(1,"15:00","16:00","Leadership: check-in, leadership resource or John Maxwell video, then apply it","leader","floor");
+ add(1,"16:00","16:30","Travel to prayer location: chats & follow-ups, or read a book on prayer","buffer","buffer");
+ add(1,"16:30","18:00","Prayer at a chosen location","spiritual","floor");
+ add(1,"18:00","19:00","Travel home (arrive by 7:00 PM)","buffer","buffer");
+ add(1,"19:00","19:30","Unwind: put down bag, change, relax, quick chats & follow-ups","buffer","buffer");
+ add(1,"19:30","20:00","Prepare something to eat","buffer","buffer");
+ add(1,"20:00","21:00","Financial Growth","finance","floor");
+ add(1,"21:00","21:30","Chats & follow-ups: reply, reach out to my guys","buffer","buffer");
+ add(1,"22:00","22:30","Growth Plan: catch up on anything unfinished from today","spiritual","floor");
+ add(2,"7:00","7:30","Spiritual growth: reflect on Empowerment Hour or read a book","spiritual","floor");
+ add(2,"7:30","8:30","Leadership: leadership resource or John Maxwell video, then apply it","leader","floor");
+ add(2,"8:30","9:00","Go through previous notes","academic","floor");
+ add(2,"9:00","10:00","Prepare for school and get there","buffer","buffer");
+ add(2,"12:00","12:30","Catch up: finish class notes, chats & follow-ups with friends","buffer","buffer");
+ add(2,"12:30","13:30","School catch-up: review today’s notes, check assignments","academic","floor");
+ add(2,"13:30","14:00","Lunch / rest: eat, listen to music, or chat","buffer","buffer");
+ add(2,"14:00","15:00","Skills & Tech: AI, design, video, or a quick post for the WhatsApp channel","skills","floor");
+ add(2,"15:00","16:00","Prayer","spiritual","floor");
+ add(2,"16:00","16:30","Read a book (spiritual, leadership or finance book; or personal development / time management)","skills","floor");
+ add(2,"16:30","17:00","Chats & follow-ups: reply, reach out to my guys","buffer","buffer");
+ add(2,"17:00","17:30","Travel home (arrive by ~5:30 PM)","buffer","buffer");
+ add(2,"17:30","18:00","Unwind: put down bag, change, relax","buffer","buffer");
+ add(2,"18:00","18:30","Prepare something to eat","buffer","buffer");
+ add(2,"18:30","19:30","Financial Growth","finance","floor");
+ add(2,"20:00","21:30","CIDS class","leader","anchor");
+ add(2,"21:30","22:30","Finish Growth Plan: catch up and submit before bed","spiritual","floor");
+ add(2,"22:30","23:00","Light jog (not every day), shower, bed","buffer","buffer");
+ add(3,"7:00","8:00","School prep and get there: listen to a message or instrumental, or pray quietly","buffer","buffer",true);
+ add(3,"12:00","12:30","Lunch / rest: eat, music, chats & follow-ups","buffer","buffer",true);
+ add(3,"12:30","13:30","School catch-up: review today’s notes, check assignments","academic","floor",true);
+ add(3,"13:30","14:00","Growth Plan: book reading, Bible reading or meditation","spiritual","floor",true);
+ add(3,"16:00","17:00","Hang around: catch up, help clear the place","buffer","buffer");
+ add(3,"17:00","18:00","Travel home","buffer","buffer");
+ add(3,"18:00","18:30","Unwind: put down bag, change, relax","buffer","buffer",true);
+ add(3,"18:30","19:00","Prepare something to eat","buffer","buffer",true);
+ add(3,"19:00","20:00","Financial Growth (Wednesday weekly cycle: time to be confirmed)","finance","floor",true);
+ add(3,"20:00","21:00","Skills & Tech: AI, design, video, or a quick post for the WhatsApp channel","skills","floor",true);
+ add(3,"21:00","22:00","Leadership: leadership resource or John Maxwell video, then apply it","leader","floor",true);
+ add(3,"22:00","22:30","Chats & follow-ups: reply, reach out to my guys","buffer","buffer",true);
+ add(3,"22:30","23:00","Shower, wind down, bed","buffer","buffer",true);
+ const Q=`4|7:00|7:30|spiritual|floor|Spiritual growth: reflect on Empowerment Hour or read a book
+4|7:30|8:00|buffer|buffer|Breakfast
+4|8:00|10:00|academic|floor|Free Day deep session: active math problem-solving (past questions, problem sets, weak topics)
+4|10:00|10:30|buffer|buffer|Break
+4|10:30|12:00|skills|floor|Skills & Tech: Version 1 output (AI, design, video or a post for the WhatsApp channel)
+4|12:00|12:30|buffer|buffer|Lunch / rest
+4|12:30|14:00|finance|floor|Financial Growth: Wealth Plan, finance study, sales or repair execution
+4|14:00|14:30|buffer|buffer|Chats & follow-ups: reply, reach out to my guys
+4|14:30|15:30|leader|floor|Leadership: mentoring check-ins, leadership resource or John Maxwell video, then apply it
+4|15:30|16:00|spiritual|floor|Growth Plan: book reading, Bible reading or meditation
+4|18:00|19:00|buffer|buffer|Travel home (leave by 6:00–6:30 PM)
+4|19:00|19:30|buffer|buffer|Unwind: put down bag, change, relax
+4|19:30|20:00|buffer|buffer|Prepare something to eat
+4|20:00|21:00|skills|floor|Read a book (spiritual, leadership or finance book; or personal development / time management)
+4|21:00|21:30|academic|floor|Prepare for Friday: go through MTH 301 notes
+4|21:30|22:00|spiritual|floor|Finish Growth Plan: catch up and submit before bed
+4|22:00|22:30|buffer|buffer|Chats & follow-ups: reply, reach out to my guys
+4|22:30|23:00|buffer|buffer|Shower, wind down, bed
+5|7:00|7:30|spiritual|floor|Spiritual growth: reflect on Prophetic Hour or read a book
+5|7:30|8:00|buffer|buffer|Breakfast
+5|8:00|9:00|academic|floor|Go through previous notes: prepare for MTH 301
+5|9:00|10:00|buffer|buffer|Prepare for school and get there
+5|12:00|12:30|buffer|buffer|Catch up: finish class notes, chats & follow-ups with friends
+5|12:30|13:30|academic|floor|School catch-up: review today’s notes, check assignments
+5|13:30|14:00|buffer|buffer|Lunch / rest: eat, listen to music, or chat
+5|14:00|15:00|skills|floor|Skills & Tech: AI, design, video, or a quick post for the WhatsApp channel
+5|15:00|16:00|leader|floor|Leadership: check-in, leadership resource or John Maxwell video, then apply it
+5|16:00|17:00|spiritual|floor|Prayer at school before heading home
+5|17:00|17:30|buffer|buffer|Travel home (arrive by ~5:30 PM)
+5|17:30|18:00|buffer|buffer|Unwind: put down bag, change, relax
+5|18:00|18:30|buffer|buffer|Prepare something to eat
+5|18:30|19:30|finance|floor|Financial Growth
+5|19:30|20:00|spiritual|floor|Growth Plan: Bible reading or meditation
+5|20:00|20:30|buffer|buffer|Chats & follow-ups: reply, reach out to my guys
+5|20:30|21:00|buffer|buffer|Weekly review: check what got done, carry over misses, set weekend priorities
+5|21:00|22:30|buffer|buffer|Open: rest, music, family or friends
+5|22:30|23:00|buffer|buffer|Shower, wind down, bed
+6|7:00|7:30|spiritual|floor|Spiritual growth: read a book or meditate and pray quietly
+6|7:30|8:00|buffer|buffer|Breakfast
+6|8:00|10:00|academic|floor|Weekly deep math session: differential equations, linear algebra, vector analysis, numerical methods
+6|10:00|10:30|buffer|buffer|Break
+6|10:30|12:30|skills|floor|Skills & Tech: Version 1 output (AI, design, video, Jaiy.writes / Perspective)
+6|12:30|13:00|buffer|buffer|Lunch
+6|13:00|14:30|finance|floor|Financial Growth: Wealth Plan, finance study, sales or repair execution
+6|14:30|15:00|buffer|buffer|Rest
+6|15:00|16:00|leader|floor|Leadership: check in with my guys, then plan Sunday follow-ups with disciples
+6|16:00|17:00|buffer|buffer|Weekend reset: laundry, tidy up, prepare clothes for Sunday
+6|17:00|18:00|buffer|buffer|Open: rest, light jog or catch up with friends
+6|18:00|18:30|buffer|buffer|Dinner
+6|18:30|19:30|spiritual|floor|Prepare for Online CBS: read the passage and note questions
+6|19:30|20:00|buffer|buffer|Get set and log on
+6|21:00|21:30|buffer|buffer|Chats & follow-ups: reply, reach out to my guys
+6|21:30|22:00|buffer|buffer|Plan next week: review the week and adjust blocks
+6|22:00|22:30|buffer|buffer|Shower, wind down, early bed for 5:00 AM prayer`;
+ add(4,"16:00","18:00","Prayer with a partner (agreed time)","spiritual","anchor");
+ Q.split("\n").forEach(l=>{const[d,a,b,c,g,t]=l.split("|");add(+d,a,b,t,c,g,true)});
+ return S;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(blocks))}catch(e){}}
+function load(){if(VIEW_ONLY)return seed();try{const r=localStorage.getItem(KEY);if(r){const a=JSON.parse(r);if(Array.isArray(a)&&a.length)return a}}catch(e){}return seed()}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2200)}
+
+function layout(list){
+ list.sort((a,b)=>a.start-b.start||a.end-b.end);
+ const out=[];let cl=[],ce=0;
+ const flush=()=>{const lanes=[];cl.forEach(b=>{let i=lanes.findIndex(e=>e<=b.start);if(i<0){i=lanes.length;lanes.push(0)}lanes[i]=b.end;b.lane=i});cl.forEach(b=>b.n=lanes.length);out.push(...cl);cl=[]};
+ list.forEach(b=>{if(cl.length&&b.start>=ce){flush();ce=0}cl.push({...b});ce=Math.max(ce,b.end)});
+ if(cl.length)flush();return out;
+}
+const H=36;const VIEW_ONLY=true;const ZONES=[{day:1,start:480,end:960,label:"At school"},{day:2,start:600,end:1020,label:"At school"},{day:3,start:480,end:1020,label:"School & CBS"},{day:5,start:600,end:1020,label:"At school"}];
+function render(){
+ const S=full?0:300,E=full?1440:1380,td=todayIdx();
+ const days=fDay=="all"?[0,1,2,3,4,5,6]:[+fDay];
+ $("b24").textContent=full?"Show 5 AM–11 PM":"Show 24h";
+ $("qtarget").textContent=FULLD[qDay()];
+ // legend
+ $("legend").innerHTML=Object.keys(CATS).map(c=>`<span class="chip${fCat==c?" on":""}" data-c="${c}" style="--h:${CATS[c][1]};--s:${CATS[c][2]}%"><i></i>${CATS[c][0]}</span>`).join("")+(fCat?`<span class="chip" data-c="">Clear highlight</span>`:"");
+ // stats
+ const pl={},dn={};Object.keys(CATS).forEach(c=>{pl[c]=0;dn[c]=0});
+ blocks.forEach(b=>{const m=b.end-b.start;pl[b.cat]+=m;if(b.status=="Done")dn[b.cat]+=m});
+ let tf=0;
+ const ds=[];for(let d=0;d<7;d++){let n=0;const dots=CORE.map(c=>{let p=0,q=0;blocks.forEach(b=>{if(b.day==d&&b.cat==c){p+=b.end-b.start;if(b.status=="Done")q+=b.end-b.start}});if(q>=30)n++;return`<span class="dot ${q>=30?"d":p>=30?"p":""}" style="--h:${CATS[c][1]}" title="${CATS[c][0]}"></span>`}).join("");tf+=n;ds.push(`<div class="dchip${d==td?" today":""}"><b>${DAYS[d]}</b> ${n}/5<div class="dots">${dots}</div></div>`)}
+ $("dstat").innerHTML=ds.join("");
+ $("cards").innerHTML=CORE.map(c=>{let p=0,q=0;const d=qDay();blocks.forEach(b=>{if(b.day==d&&b.cat==c){p+=b.end-b.start;if(b.status=="Done")q+=b.end-b.start}});
+  return`<div class="card" style="--h:${CATS[c][1]}"><b>${CATS[c][0]}</b><small>Week: ${hrs(pl[c])} planned · ${hrs(dn[c])} done</small><small>${DAYS[d]}: ${q}m done of ${p}m planned</small><button data-q="${c}">+30m</button></div>`}).join("")+
+  `<div class="card" style="--h:215"><b>Weekly floors</b><small>${tf}/35 core floors done</small><small>Other: ${["ministry","class","church","buffer"].map(c=>CATS[c][0].split(" ")[0]+" "+hrs(pl[c])).join(" · ")}</small></div>`;
+ // grid
+ $("bfit").textContent=fit?"Wide view":"Fit screen";
+ tipEl.classList.remove("on");tipEl.dataset.id="";
+ const gw=document.querySelector(".gw"),W=gw.clientWidth,N=(E-S)/30,one=days.length==1,rowW=N*CW0(W,N);
+ CW=CW0(W,N);gw.style.setProperty("--cw",CW+"px");
+ const availH=window.innerHeight-gw.getBoundingClientRect().top-72;
+ const hh=m=>{const x=Math.floor(m/60)%24;return((x%12)||12)+(x<12?" AM":" PM")};
+ const sh=(a,b)=>{const f=m=>{const h=Math.floor(m/60)%24,mm=m%60;return((h%12)||12)+(mm?":"+String(mm).padStart(2,"0"):"")},p=m=>Math.floor(m/60)%24<12?"AM":"PM";return f(a)+(p(a)!=p(b)?" "+p(a):"")+"–"+f(b)+" "+p(b)};
+ const splitT=t=>{const i=t.search(/[:(]/);if(i<1)return[t,""];const d=t.slice(i+1).trim();return[t.slice(0,i).trim(),t[i]=="("?d.replace(/\)$/,""):d]};
+ let h=`<div class="hh"><div class="hl"></div>`;
+ for(let m=S;m<E;m+=60)h+=`<div class="ht" style="width:${CW*2}px">${hh(m)}</div>`;
+ h+=`</div>`;
+ const weekH=Math.max(64,Math.floor((availH-30)/days.length));
+ days.forEach(d=>{
+  const vis=blocks.filter(b=>b.day==d&&b.end>S&&b.start<E).map(b=>({...b,start:Math.max(b.start,S),end:Math.min(b.end,E),os:b.start,oe:b.end}));
+  const zh=ZONES.filter(z=>z.day==d&&z.end>S&&z.start<E).map(z=>{const a=Math.max(z.start,S),e2=Math.min(z.end,E);return`<div class="zone" style="left:${(a-S)/30*CW}px;width:${(e2-a)/30*CW}px" title="${z.label}">${z.label}</div>`}).join("");
+  const cls=b=>{const c=CATS[b.cat]||CATS.buffer;return{c,k:`${c[3]?" k":""}${b.status=="Done"?" done":""}${fCat&&fCat!=b.cat?" dim":""}${selId==b.id?" sel":""}`}};
+  let rowH,inner="";
+  if(one){
+   vis.sort((a,b)=>a.start-b.start||a.end-b.end);const lanes=[];
+   vis.forEach(b=>{b.px=(b.start-S)/30*CW;b.bw=(b.end-b.start)/30*CW-2;b.ow=CW<52?Math.max(b.bw,22):Math.max(b.bw,104);b.cx=Math.max(0,Math.min(b.px,rowW-b.ow));let i=lanes.findIndex(x=>x<=b.cx);if(i<0){i=lanes.length;lanes.push(0)}lanes[i]=b.cx+b.ow+4;b.lane=i});
+   const L=Math.max(1,lanes.length),laneH=Math.max(70,Math.min(150,Math.floor((availH-48)/L)));
+   rowH=18+L*laneH;
+   inner=zh+vis.map(b=>{const{c,k}=cls(b),ch=laneH-4,[hd,dt]=splitT(b.title),nr=CW<52,vt=nr&&b.ow<56,tl=vt?1:nr?Math.min(5,Math.max(1,Math.floor((ch-34)/13.5))):(ch>=80?2:1),dl=dt&&!(nr&&b.ow<100)?Math.max(0,Math.floor((ch-14-13.5*tl-13)/12.5)):0;
+    return`<div class="blk cd${k}${vt?" vt":""}${nr&&!vt?" nw":""}" data-id="${b.id}" style="--h:${c[1]};--s:${c[2]}%;left:${b.cx}px;top:${17+b.lane*laneH}px;width:${b.ow}px;height:${ch}px"><i style="left:${b.px-b.cx}px;width:${Math.max(b.bw,3)}px"></i><b style="-webkit-line-clamp:${tl}">${b.status=="Done"?"✓ ":""}${esc(hd)}</b>${dl?`<p style="-webkit-line-clamp:${dl}">${esc(dt)}</p>`:""}<span>${nr?sh(b.os,b.oe):fmt(b.os)+"–"+fmt(b.oe)}</span></div>`}).join("");
+  }else{
+   rowH=weekH;const area=rowH-16;
+   inner=zh+layout(vis).map(b=>{const{c,k}=cls(b),left=(b.start-S)/30*CW,w=(b.end-b.start)/30*CW-2,laneH=area/b.n,ht=laneH-2,lines=Math.floor((ht-8)/13.5),sp=w>=100&&lines>=4,tl=Math.max(1,lines-(sp?1:0));
+    return`<div class="blk${k}" data-id="${b.id}" style="--h:${c[1]};--s:${c[2]}%;left:${left}px;top:${15+b.lane*laneH}px;width:${w}px;height:${ht}px">${w>=46&&lines>=1?`<b style="-webkit-line-clamp:${tl}">${b.status=="Done"?"✓ ":""}${esc(b.title)}</b>`:""}${sp?`<span>${fmt(b.os)}–${fmt(b.oe)}</span>`:""}</div>`}).join("");
+  }
+  h+=`<div class="hr"><div class="hl${d==td?" today":""}"${!one?` data-d="${d}" title="Show ${FULLD[d]} only" style="cursor:pointer"`:""}>${DAYS[d]}<small>${d==td?"Today":FULLD[d]}</small></div><div class="hc${d==td?" today":""}" data-d="${d}" data-s="${S}" style="width:${rowW}px;height:${rowH}px">${inner}</div></div>`;
+ });
+ $("grid").innerHTML=h;
+}
+const CW0=(W,N)=>fit?Math.max(W<640?52:24,(W-78)/N):64;
+function showInfo(b){const c=CATS[b.cat]||CATS.buffer;$("info").innerHTML=`<b>${esc(b.title)}</b> <small>· ${FULLD[b.day]} ${fmt(b.start)}–${fmt(b.end)} (${hrs(b.end-b.start)}) · ${c[0]}${b.prop?" · Proposed":""}${b.status=="Done"?" · Done":""}</small>`}
+const qDay=()=>fDay=="all"?todayIdx():+fDay;
+
+// editor
+function fillSel(id,arr){$(id).innerHTML=arr.map(a=>`<option value="${a[0]}">${a[1]}</option>`).join("")}
+function openEdit(b,isNew){
+ edId=isNew?null:b.id;$("dt").textContent=isNew?"Add block":"Edit block";
+ $("f_t").value=b.title;$("f_c").value=b.cat;$("f_d").value=b.day;$("f_s").value=b.start;$("f_e").value=b.end;$("f_g").value=b.tag;$("f_st").value=b.status;$("f_p").checked=!!b.prop;
+ $("fdel").style.display=isNew?"none":"";$("fdup").style.display=isNew?"none":"";$("ferr").textContent="";$("dlg").showModal();
+}
+function readForm(){return{title:$("f_t").value.trim()||"Untitled",cat:$("f_c").value,day:+$("f_d").value,start:+$("f_s").value,end:+$("f_e").value,tag:$("f_g").value,status:$("f_st").value,prop:$("f_p").checked}}
+function commit(dup){
+ const f=readForm();if(f.end<=f.start){$("ferr").textContent="End time must be after start time.";return}
+ if(edId&&!dup){const b=blocks.find(x=>x.id==edId);Object.assign(b,f)}else blocks.push({id:uid(),...f});
+ save();render();$("dlg").close();toast(dup?"Block duplicated":"Saved");
+}
+function freeSlot(d){const S=full?0:300;for(let m=S;m<1440;m+=30){if(!blocks.some(b=>b.day==d&&b.start<m+30&&b.end>m))return m}return -1}
+function quickAdd(c){
+ const d=qDay(),m=freeSlot(d);if(m<0){toast("No free 30m slot on "+FULLD[d]);return}
+ blocks.push({id:uid(),day:d,start:m,end:m+30,title:FT[c].split(":")[0]+" floor",cat:c,tag:"floor",status:"Planned",prop:false});
+ save();render();toast("Added to "+DAYS[d]+" at "+fmt(m));
+}
+// io
+function openIO(mode){
+ const ta=$("iota");$("ioerr").textContent="";
+ if(mode=="exp"){$("iot").textContent="Export JSON";$("ioh").textContent="Copy this JSON and keep it, or paste it into another tab via Import JSON.";ta.value=JSON.stringify({version:1,tz:"Africa/Lagos",blocks},null,1);ta.readOnly=true;$("ioapply").style.display="none";$("iocopy").style.display=""}
+ else{$("iot").textContent="Import JSON";$("ioh").textContent="Paste exported JSON here. This replaces the current schedule.";ta.value="";ta.readOnly=false;$("ioapply").style.display="";$("iocopy").style.display="none"}
+ $("iod").showModal();if(mode=="exp")ta.select();
+}
+function doImport(){
+ try{
+  let o=JSON.parse($("iota").value);if(!Array.isArray(o))o=o.blocks;if(!Array.isArray(o))throw 0;
+  const ok=o.map(b=>({id:uid(),day:Math.min(6,Math.max(0,b.day|0)),start:Math.round(b.start/30)*30,end:Math.round(b.end/30)*30,title:String(b.title||"Untitled"),cat:CATS[b.cat]?b.cat:"buffer",tag:TAGS.includes(b.tag)?b.tag:"buffer",status:b.status=="Done"?"Done":"Planned",prop:!!b.prop})).filter(b=>b.end>b.start&&b.start>=0&&b.end<=1440);
+  if(!ok.length)throw 0;blocks=ok;save();render();$("iod").close();toast("Imported "+ok.length+" blocks");
+ }catch(e){$("ioerr").textContent="Could not read that JSON. Paste a full export (an array of blocks)."}
+}
+
+const splitT2=t=>{const i=t.search(/[:(]/);if(i<1)return[t,""];const d=t.slice(i+1).trim();return[t.slice(0,i).trim(),t[i]=="("?d.replace(/\)$/,""):d]};
+function openDetail(b){
+ const c=CATS[b.cat]||CATS.buffer,[hd,dt]=splitT2(b.title);
+ $("bdh").style.setProperty("--h",c[1]);
+ $("bdh").innerHTML=`<b>${esc(hd)}</b><small>${FULLD[b.day]} · ${fmt(b.start)}–${fmt(b.end)} (${hrs(b.end-b.start)}) · ${c[0]}</small>`;
+ const row=x=>{const cc=CATS[x.cat]||CATS.buffer;return`<div class="nr" style="--h:${cc[1]}"><i></i><span>${esc(splitT2(x.title)[0])}</span><small>${fmt(x.start)}–${fmt(x.end)}</small></div>`};
+ const all=blocks.filter(x=>x.day==b.day&&x.id!=b.id).sort((a,z)=>a.start-z.start||a.end-z.end);
+ const same=all.filter(x=>x.start<b.end&&x.end>b.start),ear=all.filter(x=>x.end<=b.start),lat=all.filter(x=>x.start>=b.end);
+ const sec=(t,l)=>l.length?`<div class="bd-sec">${t}</div>`+l.map(row).join(""):"";
+ $("bdb").innerHTML=`<div class="bd-sec">Do now</div><p class="bd-do">${esc(dt||hd)}</p>`+`<div class="bd-sec rd rdl" style="padding-top:6px;margin-top:16px"><b>Avoid right now</b></div><ul class="av">${avoidList(b).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`+"";
+ $("bd").showModal();$("bd").scrollTop=0;
+}
+// init
+const tOpts=[];for(let m=0;m<=1440;m+=30)tOpts.push([m,m==1440?"12:00 AM (end)":fmt(m)]);
+fillSel("f_s",tOpts.slice(0,48));fillSel("f_e",tOpts.slice(1));
+fillSel("f_c",Object.keys(CATS).map(c=>[c,CATS[c][0]]));
+fillSel("f_d",DAYS.map((d,i)=>[i,FULLD[i]]));
+fillSel("fday",[["all","All days"],...DAYS.map((d,i)=>[i,FULLD[i]])]);
+$("fday").value=fDay;$("fday").onchange=e=>{fDay=e.target.value;render()};
+$("b24").onclick=()=>{full=!full;render()};$("bfit").onclick=()=>{fit=!fit;render()};
+$("badd").onclick=()=>{const d=qDay(),s=Math.max(freeSlot(d),0);openEdit({title:"",cat:"skills",day:d,start:s,end:s+30,tag:"floor",status:"Planned",prop:false},true)};
+$("bexp").onclick=()=>openIO("exp");$("bimp").onclick=()=>openIO("imp");
+$("bref").onclick=()=>{blocks=load();render();toast("Refreshed from saved data")};
+$("brst").onclick=()=>{const b=$("brst");if(!rst){rst=true;b.textContent="Click again to confirm reset";setTimeout(()=>{rst=false;b.textContent="Reset to Default Schedule"},3500)}else{rst=false;b.textContent="Reset to Default Schedule";blocks=seed();save();render();toast("Default schedule restored")}};
+$("fsave").onclick=()=>commit(false);$("fdup").onclick=()=>commit(true);$("fcan").onclick=()=>$("dlg").close();
+$("fdel").onclick=()=>{blocks=blocks.filter(b=>b.id!=edId);save();render();$("dlg").close();toast("Deleted")};
+$("ioclose").onclick=()=>$("iod").close();$("bdx").onclick=()=>$("bd").close();$("bd").addEventListener("click",e=>{if(e.target.id=="bd")$("bd").close()});$("ioapply").onclick=doImport;
+$("iocopy").onclick=async()=>{const t=$("iota");t.select();try{await navigator.clipboard.writeText(t.value);toast("Copied")}catch(e){try{document.execCommand("copy");toast("Copied")}catch(x){toast("Press Ctrl/Cmd+C to copy")}}};
+$("legend").onclick=e=>{const c=e.target.closest(".chip");if(!c)return;fCat=c.dataset.c&&fCat!=c.dataset.c?c.dataset.c:null;render()};
+$("cards").onclick=e=>{const q=e.target.closest("[data-q]");if(q)quickAdd(q.dataset.q)};
+$("grid").onclick=e=>{
+ const dl=e.target.closest(".hl[data-d]");if(dl){fDay=dl.dataset.d;$("fday").value=fDay;render();return}
+ const bl=e.target.closest(".blk");
+ if(bl){const b=blocks.find(x=>x.id==bl.dataset.id);if(b){selId=b.id;showInfo(b);document.querySelectorAll(".blk.sel").forEach(x=>x.classList.remove("sel"));bl.classList.add("sel");if(VIEW_ONLY)openDetail(b);else openEdit(b)}return}
+ if(VIEW_ONLY)return;
+ const col=e.target.closest(".hc");if(!col)return;
+ const x=e.clientX-col.getBoundingClientRect().left,S0=+col.dataset.s,s0=S0+Math.floor(x/CW)*30,d=+col.dataset.d;
+ openEdit({title:"",cat:"skills",day:d,start:s0,end:Math.min(s0+30,1440),tag:"floor",status:"Planned",prop:false},true);
+};
+window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(render,120)});
+function parkItems(b){
+ const isChat=x=>/^(chats|follow up|catch up:)/.test(x.title.toLowerCase());
+ const isP=x=>["academic","skills","finance","leader"].includes(x.cat)||isChat(x);
+ return blocks.filter(x=>x.day==b.day&&x.id!=b.id&&isP(x)&&x.cat!=b.cat&&!(isChat(x)&&isChat(b))&&!(x.start<b.end&&x.end>b.start)).sort((a,z)=>a.start-z.start);
+}
+function parkHtml(b){const l=parkItems(b);if(!l.length)return"";return`<div class="bd-sec" style="margin-top:16px;color:var(--tx)">Park it: these have their own slot</div>`+l.map(x=>{const cc=CATS[x.cat]||CATS.buffer;return`<div class="nr" style="--h:${cc[1]}"><i></i><span>${esc(splitT2(x.title)[0])}</span><small>${fmt(x.start)}–${fmt(x.end)}</small></div>`}).join("")}
+function parkTip(b){const l=parkItems(b);if(!l.length)return"";return`<small style="margin-top:6px"><b style="display:inline;font-size:12px">Park it, own slot:</b> ${l.map(x=>esc(splitT2(x.title)[0])+" "+fmt(x.start)).join(" · ")}</small><small style="margin-top:6px">Click for details</small>`}
+function avoidList(b){
+ const t=b.title.toLowerCase(),c=b.cat,e=b.start<420;
+ if(/bed|wind down|shower/.test(t))return["Scrolling or watching videos in bed","Replying to late chats","Staying up when 5:00 AM prayer is coming"];
+ if(/dinner|lunch|breakfast|to eat/.test(t))return["Scrolling or replying to chats while you eat","Letting the break stretch past its time"];
+ if(/travel/.test(t))return["Doomscrolling the whole trip","Getting pulled into long chats","Losing track of time and arriving late"];
+ if(/catch up on videos/.test(t))return["Switching to entertainment videos","Checking chats between videos","Skimming without noting what to apply"];
+ if(/^(chats|follow up|catch up:)/.test(t))return["Opening YouTube or social feeds","Drifting into long side-conversations","Letting this run into the next block"];
+ if(/plan next week/.test(t))return["Scrolling while “planning”","Replying to chats mid-plan"];
+ if(/get set|log on/.test(t))return["Opening other apps while you log on","Logging in late"];
+ if(/unwind|rest|break|open:|hang around|jog/.test(t))return["Endless scrolling instead of real rest","Long chats that eat the whole break","Letting the break run over"];
+ if(/laundry/.test(t))return["Drifting into videos between chores","Getting pulled into chats"];
+ if(/online cbs/.test(t))return["Other tabs or apps while on the call","Replying to chats during the session","Joining late"];
+ if(c=="church")return["Phone notifications and chats during the session","Scrolling or slipping out"];
+ if(c=="class")return["Phone in hand during the lecture","Chatting or scrolling in class"];
+ if(t=="reading")return["Notifications on with the phone beside you","Switching to videos","Replying to chats mid-page"];
+ if(c=="ministry")return["Switching between apps on your phone","Checking WhatsApp, notifications or the time",e?"Going back to bed or praying half asleep":"Letting the phone pull you out of prayer"];
+ if(c=="spiritual")return["Reading with notifications coming in","Switching to videos or social media","Replying to chats mid-session"];
+ if(c=="academic")return["Reaching for the phone when it gets hard","Checking chats or social media between problems","Letting a short break turn into scrolling"];
+ if(c=="leader")return["Scrolling feeds as “research”","Letting a check-in turn into an hour of chat","Checking social media mid-session"];
+ if(c=="skills")return["Tutorial and social-media rabbit holes","Chats and notifications breaking your flow","Scrolling for inspiration instead of making"];
+ if(c=="finance")return["Impulse shopping or browsing deals","Checking social media or chats mid-session"];
+ return["Checking your phone out of habit","Getting pulled into chats or scrolling","Letting this block run over"];
+}
+function avoidTip(b){return`<small class="rdl" style="margin-top:8px;padding-top:6px"><b class="rd" style="display:inline;font-size:12px">Avoid right now:</b> ${avoidList(b).map(esc).join(" · ")}</small>`}
+function notNow(b){
+ const all=blocks.filter(x=>x.day==b.day&&x.id!=b.id).sort((a,z)=>a.start-z.start||a.end-z.end);
+ const nm=l=>l.map(x=>esc(splitT2(x.title)[0])).join(", ");
+ const same=all.filter(x=>x.start<b.end&&x.end>b.start),ear=all.filter(x=>x.end<=b.start),lat=all.filter(x=>x.start>=b.end);
+ const p=(t,l)=>l.length?`<small style="margin-top:4px"><b style="display:inline;font-size:12px">${t}:</b> ${nm(l)}</small>`:"";
+ if(!all.length)return"";
+ return`<small style="margin-top:8px;padding-top:6px;border-top:1px solid var(--ln2);color:var(--tx)"><b style="display:inline;font-size:12px">Not now, these have their own slot</b></small>`+p("Same window",same)+p("Earlier",ear)+p("Later",lat)+`<small style="margin-top:6px">Click for times</small>`;
+}
+const tipEl=document.createElement("div");tipEl.id="tip";document.body.appendChild(tipEl);
+$("grid").addEventListener("mousemove",e=>{
+ const el=e.target.closest("[data-id]");if(!el||!el.classList.contains("blk")){tipEl.classList.remove("on");return}
+ const b=blocks.find(x=>x.id==el.dataset.id);if(!b)return;
+ if(tipEl.dataset.id!=b.id){const c=CATS[b.cat]||CATS.buffer;tipEl.dataset.id=b.id;tipEl.style.setProperty("--tc",`hsl(${c[1]} 65% 50%)`);tipEl.innerHTML=`<b>${esc(b.title)}</b><small>${FULLD[b.day]} · ${fmt(b.start)}–${fmt(b.end)} (${hrs(b.end-b.start)})</small><small>${c[0]}${b.prop?" · Proposed / Editable":""}${b.status=="Done"?" · Done":""}</small>${avoidTip(b)}`}
+ tipEl.classList.add("on");const w=tipEl.offsetWidth,t=tipEl.offsetHeight;let x=e.clientX+14,y=e.clientY+16;
+ if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+t>innerHeight-8)y=e.clientY-t-14;tipEl.style.left=x+"px";tipEl.style.top=y+"px"});
+$("grid").addEventListener("mouseleave",()=>tipEl.classList.remove("on"));
+(()=>{const g={};Object.keys(CATS).forEach(k=>{const c=CATS[k],id=c[1]+"-"+c[2]+"-"+(c[3]||0);(g[id]=g[id]||{c,n:[]}).n.push(c[0])});
+ $("lg").innerHTML=Object.values(g).map(x=>`<span><i class="${x.c[3]?"k":""}" style="--h:${x.c[1]};--s:${x.c[2]}%"></i>${x.n.join(" · ")}</span>`).join("")+`<span><i class="zn"></i>School / CBS hours</span>`})();
+window.addEventListener("storage",e=>{if(e.key==KEY){blocks=load();render()}});
+blocks=load();render();
+</script></body></html>
