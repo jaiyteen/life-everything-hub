@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Weekly Schedule (WAT)</title>
-<meta name="claude:search" content="Interactive weekly planner in West Africa Time with 30-minute slots, daily core floors, week summary, calendar history, streaks, and CSV export.">
+<meta name="claude:search" content="Interactive weekly planner in West Africa Time with 30-minute slots, daily core floors, week summary, calendar history, streaks, confetti, and CSV export.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f5f6f8;--sf:#fff;--tx:#1a1f2b;--mu:#667085;--ln:#eceef2;--ln2:#d5d9e0;--ac:#2f5bea;--ok:#16a34a;--bgL:91%;--fgL:22%;color-scheme:light}
@@ -47,7 +47,7 @@ button.dng{color:#d92d20}
 .card{border:1px solid var(--ln);border-left:4px solid hsl(var(--h) 65% 50%);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:3px}
 .card b{font-size:13px}.card small{color:var(--mu);font-size:11.5px}
 
-/* Schedule Grid - Natural page scrolling on mobile */
+/* Schedule Grid - Natural page scrolling */
 .gw{background:var(--sf);border:1px solid var(--ln);border-radius:12px;overflow-x:auto}
 .hg{position:relative}
 .hh,.hr{display:flex}
@@ -92,19 +92,20 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 textarea{width:100%;height:260px;font:12px/1.4 ui-monospace,Menlo,monospace;background:var(--bg);color:var(--tx);border:1px solid var(--ln2);border-radius:8px;padding:8px}
 .btns{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-top:10px}
 .err{color:#d92d20;font-size:12px;min-height:16px}
-#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:70}
 #toast.on{opacity:1}
+#confettiCanvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:90}
 #bd{max-height:88vh;overflow:auto}
 .bd-top{border-left:5px solid hsl(var(--h) 65% 50%);padding-left:10px}
 .bd-top b{font-size:16px;display:block}.bd-top small{display:block;color:var(--mu);font-size:12px;margin-top:2px}
 .bd-do{margin:10px 0 0;font-size:14px}
 .bd-sec{margin:14px 0 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
-:root{--rdv:#d92d20}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--rdv:#f97066}}
-:root[data-theme="dark"]{--rdv:#f97066}
+:root{--rdv:#d97706}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--rdv:#fbbf24}}
+:root[data-theme="dark"]{--rdv:#fbbf24}
 .rd{color:var(--rdv)}.rdl{border-top:2px solid var(--rdv)}
 .av{margin:4px 0 0;padding-left:18px;font-size:13px}.av li{margin:3px 0}
-.blk.missed{background-image:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--rdv) 30%,transparent) 6px 9px);box-shadow:inset 0 0 0 1.5px var(--rdv)}
+.blk.missed{background-image:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--rdv) 26%,transparent) 6px 9px);box-shadow:inset 0 0 0 1.5px var(--rdv)}
 .seg{display:flex;gap:6px}.seg button{flex:1}
 #bd .btns{flex-wrap:nowrap}
 .wk h4{margin:14px 0 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
@@ -147,7 +148,7 @@ textarea{width:100%;height:260px;font:12px/1.4 ui-monospace,Menlo,monospace;back
 .vblk.k{background:#1c1f26;color:#f3f4f6;border-left-color:#9aa3b5;box-shadow:inset 0 0 0 1px #3a4152}
 .vblk.sel{outline:2px solid var(--ac)}
 .vblk.done{opacity:.68}.vblk.dim{opacity:.18}
-.vblk.missed{background-image:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--rdv) 30%,transparent) 6px 9px);box-shadow:inset 0 0 0 1.5px var(--rdv)}
+.vblk.missed{background-image:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--rdv) 26%,transparent) 6px 9px);box-shadow:inset 0 0 0 1.5px var(--rdv)}
 .vblk b{display:block;font-weight:600}
 .vblk small{display:block;opacity:.85;font-size:11px;margin-top:2px}
 .vzone{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);padding:1px 4px}
@@ -171,9 +172,9 @@ textarea{width:100%;height:260px;font:12px/1.4 ui-monospace,Menlo,monospace;back
  body[data-sec="cal"] .sec-wk{display:none}
 }
 </style></head>
-<body><div class="wrap">
+<body><canvas id="confettiCanvas"></canvas><div class="wrap">
 <div class="top">
- <div><h1>Weekly Schedule</h1><div class="sub">WAT · Africa/Lagos · 5:00 AM–8:00 PM default · 30-min slots</div></div>
+ <div><h1>Weekly Schedule</h1><div class="sub">WAT · Africa/Lagos · 5:00 AM–11:00 PM default · 30-min slots</div></div>
  <div class="tools">
   <select id="fday" title="Filter by day"></select>
   <button id="b24">Show 24h</button><button id="bfit">Wide view</button>
@@ -214,7 +215,10 @@ textarea{width:100%;height:260px;font:12px/1.4 ui-monospace,Menlo,monospace;back
 <div class="panel wk sec-wk">
  <div class="panel-hd">
   <span>End-of-week summary</span>
-  <button type="button" id="bcsvWeek" style="font-size:12px;padding:4px 9px">⬇ Download Week CSV</button>
+  <div style="display:flex;gap:6px">
+   <button type="button" id="bnewWeek" style="font-size:12px;padding:4px 9px">New Week</button>
+   <button type="button" id="bcsvWeek" style="font-size:12px;padding:4px 9px">⬇ Download Week CSV</button>
+  </div>
  </div>
  <div id="wkb"></div>
 </div>
@@ -434,6 +438,44 @@ function recordDateSnapshot(dk){
  saveHistory();
 }
 
+// Confetti Splash on Done
+function launchConfetti(){
+ const canvas=$("confettiCanvas");if(!canvas)return;
+ const ctx=canvas.getContext("2d");
+ canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+ const colors=["#2f5bea","#16a34a","#f59e0b","#ec4899","#8b5cf6","#06b6d4"];
+ const pieces=Array.from({length:85},()=>({
+  x:canvas.width*(0.2+Math.random()*0.6),
+  y:canvas.height*0.25,
+  vx:(Math.random()-0.5)*11,
+  vy:-4-Math.random()*8,
+  w:6+Math.random()*6,
+  h:4+Math.random()*5,
+  rot:Math.random()*Math.PI*2,
+  vr:(Math.random()-0.5)*0.22,
+  color:colors[Math.floor(Math.random()*colors.length)],
+  alpha:1
+ }));
+ let frame=0;
+ function tick(){
+  frame++;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  let alive=false;
+  for(const p of pieces){
+   p.x+=p.vx;p.y+=p.vy;p.vy+=0.28;p.vx*=0.985;p.rot+=p.vr;
+   if(frame>35)p.alpha=Math.max(0,p.alpha-0.025);
+   if(p.alpha>0&&p.y<canvas.height+30){
+    alive=true;
+    ctx.save();ctx.globalAlpha=p.alpha;ctx.translate(p.x,p.y);ctx.rotate(p.rot);
+    ctx.fillStyle=p.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();
+   }
+  }
+  if(alive)requestAnimationFrame(tick);
+  else ctx.clearRect(0,0,canvas.width,canvas.height);
+ }
+ requestAnimationFrame(tick);
+}
+
 function computeStreak(){
  let streak=0;
  const base=lagosNow();
@@ -462,7 +504,7 @@ function renderPulseBanner(){
  $("pulseText").innerHTML=`<span class="streak-pill">🔥 ${streak}d active</span><span>${focusMsg}</span>`;
 }
 
-function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2200)}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2400)}
 
 function layout(list){
  list.sort((a,b)=>a.start-b.start||a.end-b.end);
@@ -483,7 +525,7 @@ function setMobileSec(sec){
 
 function scrollToCurrentTime(force){
  if(!force&&didAutoScroll)return;
- const S=full?0:300,E=full?1440:1200,nowM=nowMinutesWAT();
+ const S=full?0:300,E=full?1440:1380,nowM=nowMinutesWAT();
  const clamped=Math.max(S,Math.min(E-30,nowM));
  if(innerWidth<=640){
   const slotIdx=Math.floor((clamped-S)/30);
@@ -519,9 +561,9 @@ function renderVerticalDay(d,S,E,nowM){
 }
 
 function render(){
- const S=full?0:300,E=full?1440:1200,td=todayIdx(),nowM=nowMinutesWAT(),isMob=innerWidth<=640;
+ const S=full?0:300,E=full?1440:1380,td=todayIdx(),nowM=nowMinutesWAT(),isMob=innerWidth<=640;
  const days=fDay=="all"?[0,1,2,3,4,5,6]:[+fDay];
- $("b24").textContent=full?"Show 5 AM–8 PM":"Show 24h";
+ $("b24").textContent=full?"Show 5 AM–11 PM":"Show 24h";
  $("qtarget").textContent=FULLD[qDay()];
  renderPulseBanner();
 
@@ -618,8 +660,8 @@ function quickAdd(c){
 // io
 function openIO(mode){
  const ta=$("iota");$("ioerr").textContent="";
- if(mode=="exp"){$("iot").textContent="Export JSON";$("ioh").textContent="Copy this JSON and keep it, or paste it into another tab via Import JSON.";ta.value=JSON.stringify({version:1,tz:"Africa/Lagos",blocks,history},null,1);ta.readOnly=true;$("ioapply").style.display="none";$("iocopy").style.display=""}
- else{$("iot").textContent="Import JSON";$("ioh").textContent="Paste exported JSON here. This replaces the current schedule.";ta.value="";ta.readOnly=false;$("ioapply").style.display="";$("iocopy").style.display="none"}
+ if(mode=="exp"){$("iot").textContent="Export JSON";$("ioh").textContent="Copy this JSON backup or paste it into another browser/device via Import JSON.";ta.value=JSON.stringify({version:1,tz:"Africa/Lagos",blocks,history},null,1);ta.readOnly=true;$("ioapply").style.display="none";$("iocopy").style.display=""}
+ else{$("iot").textContent="Import JSON";$("ioh").textContent="Paste exported JSON here. This replaces the current schedule blocks and merges history.";ta.value="";ta.readOnly=false;$("ioapply").style.display="";$("iocopy").style.display="none"}
  $("iod").showModal();if(mode=="exp")ta.select();
 }
 function doImport(){
@@ -633,6 +675,13 @@ function doImport(){
   if(parsed&&parsed.history&&typeof parsed.history==="object"){history={...history,...parsed.history};saveHistory()}
   save();render();$("iod").close();toast("Imported "+ok.length+" blocks");
  }catch(e){$("ioerr").textContent="Could not read that JSON. Paste a full export (an array of blocks)."}
+}
+
+function startNewWeek(){
+ recordDateSnapshot(todayKeyWAT());
+ blocks=blocks.map(b=>({...b,status:"Planned"}));
+ save();render();
+ toast("Started a fresh week — past day snapshots are in 📅");
 }
 
 // CSV Export Helpers
@@ -731,6 +780,7 @@ $("pulseClose").onclick=()=>{$("pulseBanner").style.display="none"};
 $("b24").onclick=()=>{full=!full;didAutoScroll=false;render()};$("bfit").onclick=()=>{fit=!fit;render()};
 $("badd").onclick=()=>{const d=qDay(),s=Math.max(freeSlot(d),0);openEdit({title:"",cat:"skills",day:d,start:s,end:s+30,tag:"floor",status:"Planned",prop:false},true)};
 $("bexp").onclick=()=>openIO("exp");$("bimp").onclick=()=>openIO("imp");
+$("bnewWeek").onclick=startNewWeek;
 $("bcsvWeek").onclick=exportWeekCSV;$("bcsvAll").onclick=exportHistoryCSV;
 $("bref").onclick=()=>{blocks=load();render();toast("Refreshed from saved data")};
 $("brst").onclick=()=>{const b=$("brst");if(!rst){rst=true;b.textContent="Click again to confirm reset";setTimeout(()=>{rst=false;b.textContent="Reset to Default Schedule"},3500)}else{rst=false;b.textContent="Reset to Default Schedule";blocks=seed();save();render();toast("Default schedule restored")}};
@@ -761,7 +811,14 @@ function syncMobileSections(){
 }
 let curId=null,delArm=false;
 function statusBar(b){curId=b.id;return`<div class="bd-sec">Status</div><div class="seg">${["Planned","Done","Missed"].map(s=>`<button data-s="${s}" class="${b.status==s?"pri":""}">${s=="Done"?"✓ ":s=="Missed"?"✕ ":""}${s}</button>`).join("")}</div>`}
-$("bdb").addEventListener("click",e=>{const s=e.target.closest("[data-s]");if(!s)return;const b=blocks.find(x=>x.id==curId);if(!b)return;b.status=s.dataset.s;save();render();$("bd").close();toast(b.status=="Done"?"Marked done ✓":b.status=="Missed"?"Marked missed ✕":"Back to planned")});
+$("bdb").addEventListener("click",e=>{
+ const s=e.target.closest("[data-s]");if(!s)return;
+ const b=blocks.find(x=>x.id==curId);if(!b)return;
+ b.status=s.dataset.s;save();render();$("bd").close();
+ if(b.status=="Done"){launchConfetti();toast("Marked done ✓ — Nice work!")}
+ else if(b.status=="Missed"){toast("Logged as missed ✕ — Signal for review, not a setback")}
+ else{toast("Back to planned")}
+});
 $("bde").onclick=()=>{const b=blocks.find(x=>x.id==curId);if(b){$("bd").close();openEdit(b)}};
 $("bdd").onclick=()=>{const t=$("bdd");if(!delArm){delArm=true;t.textContent="Tap again to delete";setTimeout(()=>{delArm=false;t.textContent="Delete −"},3000);return}delArm=false;t.textContent="Delete −";blocks=blocks.filter(x=>x.id!=curId);save();render();$("bd").close();toast("Block deleted")};
 function renderSummary(){
@@ -776,7 +833,7 @@ function renderSummary(){
  g+=`<b class="fl">Floors met</b>`+dn.map(n=>`<b>${n}/5</b>`).join("")+`</div>`;
  const cats=Object.keys(CATS).map(k=>[CATS[k][0],agg(b=>b.cat==k)]).filter(x=>x[1].p).map(x=>row(x[0],x[1])).join("");
  const days=DAYS.map((n,d)=>row(FULLD[d],agg(b=>b.day==d))).join("");
- $("wkb").innerHTML=`<p class="wk-top"><b>${Math.round(T.p?T.d/T.p*100:0)}%</b> of planned hours done · ${nd} blocks done · ${nm} missed · ${np} still planned · core floors <b>${tot}/35</b></p><small class="sub">Green = done, red = missed, grey = still planned.</small><h4>Daily core floors (30+ min done)</h4>${g}<h4>By category</h4>${cats}<h4>By day</h4>${days}`;
+ $("wkb").innerHTML=`<p class="wk-top"><b>${Math.round(T.p?T.d/T.p*100:0)}%</b> of planned hours done · ${nd} blocks done · ${nm} missed · ${np} still planned · core floors <b>${tot}/35</b></p><small class="sub">Green = done, amber = missed (signal), grey = still planned.</small><h4>Daily core floors (30+ min done)</h4>${g}<h4>By category</h4>${cats}<h4>By day</h4>${days}`;
 }
 function avoidList(b){
  const t=b.title.toLowerCase(),c=b.cat,e=b.start<420;
